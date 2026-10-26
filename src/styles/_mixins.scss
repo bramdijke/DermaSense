@@ -1,0 +1,24 @@
+@use "variables" as *;
+
+$bp-md: 760px;
+$bp-lg: 1040px;
+
+@mixin md { @media (min-width: $bp-md) { @content; } }
+@mixin lg { @media (min-width: $bp-lg) { @content; } }
+
+// Bloemblad-vorm uit het logo: twee ronde en twee spitse hoeken.
+@mixin petal($flip: false) {
+  @if $flip {
+    border-radius: 12px 48% 12px 48% / 12px 36% 12px 36%;
+  } @else {
+    border-radius: 48% 12px 48% 12px / 36% 12px 36% 12px;
+  }
+}
+
+@mixin section-title {
+  font-family: $ds-font-heading;
+  font-weight: 500;
+  font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+  line-height: 1.15;
+  color: $ds-text;
+}

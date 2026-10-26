@@ -1,0 +1,93 @@
+---
+import { brand } from '../data/site';
+---
+
+<section class="brand" id="dr-baumann" aria-labelledby="dr-baumann-titel">
+	<div class="container brand__inner">
+		<div class="brand__text">
+			<h2 id="dr-baumann-titel">
+				<span class="brand__name">{brand.name}</span>
+				{brand.tagline}
+			</h2>
+			<p>{brand.body}</p>
+		</div>
+
+		<ul class="brand__claims" aria-label="Kenmerken van de producten">
+			{
+				brand.claims.map((claim) => (
+					<li>
+						<span class="brand__percent">100%</span> {claim}
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</section>
+
+<style lang="scss">
+	@use '../styles/variables' as *;
+	@use '../styles/mixins' as *;
+
+	.brand {
+		padding-block: 5rem;
+		background: $ds-peach-soft;
+
+		@include lg {
+			padding-block: 7rem;
+		}
+	}
+
+	.brand__inner {
+		display: grid;
+		gap: 3rem;
+
+		@include lg {
+			grid-template-columns: 1fr 1fr;
+			gap: 6rem;
+			align-items: center;
+		}
+	}
+
+	.brand__text {
+		h2 {
+			@include section-title;
+			max-width: 30rem;
+		}
+
+		p {
+			margin-top: 1.5rem;
+			max-width: 32rem;
+		}
+	}
+
+	.brand__name {
+		display: block;
+		margin-bottom: 0.5rem;
+		font-family: $ds-font-body;
+		font-size: 1.0625rem;
+		font-weight: 700;
+		color: $ds-orange-text;
+	}
+
+	.brand__claims {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+
+		li {
+			padding-block: 1.25rem;
+			font-family: $ds-font-heading;
+			font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
+			line-height: 1.2;
+
+			& + li {
+				border-top: 1px solid rgba($ds-orange-text, 0.2);
+			}
+		}
+	}
+
+	.brand__percent {
+		color: $ds-primary;
+		font-weight: 600;
+	}
+</style>

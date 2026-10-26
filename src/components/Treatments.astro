@@ -1,0 +1,143 @@
+---
+import { treatments } from '../data/site';
+---
+
+<section class="treatments" id="behandelingen" aria-labelledby="behandelingen-titel">
+	<div class="container">
+		<div class="treatments__intro">
+			<div>
+				<h2 id="behandelingen-titel">Behandelingen</h2>
+				<p>
+					Elke behandeling stem ik af op jouw huid. Twijfel je wat bij je past? Begin dan met een
+					huidanalyse.
+				</p>
+			</div>
+			<a href="#contact" class="button">Afspraak maken</a>
+		</div>
+
+		<ul class="treatments__grid">
+			{
+				treatments.map((t) => (
+					<li class="card">
+						<h3>{t.name}</h3>
+						<p class="card__description">{t.description}</p>
+						<dl class="card__meta">
+							<div>
+								<dt>Duur</dt>
+								<dd>{t.duration}</dd>
+							</div>
+							<div>
+								<dt>Prijs</dt>
+								<dd class="card__price">{t.price}</dd>
+							</div>
+						</dl>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</section>
+
+<style lang="scss">
+	@use '../styles/variables' as *;
+	@use '../styles/mixins' as *;
+
+	.treatments {
+		padding-block: 5rem;
+		background: $ds-surface;
+
+		@include lg {
+			padding-block: 7rem;
+		}
+	}
+
+	.treatments__intro {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1.5rem 3rem;
+		margin-bottom: 3rem;
+
+		h2 {
+			@include section-title;
+		}
+
+		p {
+			margin-top: 1rem;
+			max-width: 32rem;
+			color: $ds-text-muted;
+		}
+	}
+
+	.treatments__grid {
+		display: grid;
+		gap: 1.25rem;
+		list-style: none;
+		padding: 0;
+		margin: 0;
+
+		@include md {
+			grid-template-columns: repeat(2, 1fr);
+		}
+
+		@include lg {
+			grid-template-columns: repeat(3, 1fr);
+			gap: 1.5rem;
+		}
+	}
+
+	.card {
+		display: flex;
+		flex-direction: column;
+		padding: 1.75rem;
+		background: $ds-background;
+		border: 1px solid $ds-border;
+		border-radius: $ds-radius-lg;
+
+		h3 {
+			font-family: $ds-font-heading;
+			font-weight: 500;
+			font-size: 1.5rem;
+			line-height: 1.25;
+		}
+	}
+
+	.card__description {
+		margin-block: 0.5rem 1.5rem;
+		color: $ds-text-muted;
+	}
+
+	// Duur en prijs staan altijd onderaan, ook als de beschrijvingen
+	// verschillend lang zijn, zodat de kaartjes netjes uitlijnen.
+	.card__meta {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-end;
+		gap: 1rem;
+		margin-top: auto;
+		padding-top: 1.25rem;
+		border-top: 1px solid $ds-border;
+
+		dt {
+			font-size: 0.875rem;
+			color: $ds-text-muted;
+		}
+
+		dd {
+			margin: 0;
+			font-weight: 600;
+		}
+
+		div:last-child {
+			text-align: right;
+		}
+	}
+
+	.card__price {
+		font-family: $ds-font-heading;
+		font-size: 1.5rem;
+		line-height: 1.2;
+		color: $ds-primary;
+	}
+</style>

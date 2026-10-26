@@ -1,0 +1,69 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../assets/marleen.jpg';
+import { about } from '../data/site';
+---
+
+<section class="about" id="over-mij" aria-labelledby="over-mij-titel">
+	<div class="container about__inner">
+		<!-- PLACEHOLDER: foto van Evgeny Bauder via Unsplash (https://unsplash.com/photos/POtlM7Oa0mE) -->
+		<Image
+			src={portrait}
+			alt="Portret van Marleen Hempel"
+			class="about__image"
+			widths={[480, 720, 960]}
+			sizes="(min-width: 760px) 30rem, 100vw"
+		/>
+		<div class="about__text">
+			<h2 id="over-mij-titel">Over mij</h2>
+			{about.paragraphs.map((p) => <p>{p}</p>)}
+		</div>
+	</div>
+</section>
+
+<style lang="scss">
+	@use '../styles/variables' as *;
+	@use '../styles/mixins' as *;
+
+	.about {
+		padding-block: 5rem;
+
+		@include lg {
+			padding-block: 7rem;
+		}
+	}
+
+	.about__inner {
+		display: grid;
+		gap: 3rem;
+
+		@include md {
+			grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+			gap: 5rem;
+			align-items: center;
+		}
+	}
+
+	:global(.about__image) {
+		width: 100%;
+		max-width: 30rem;
+		height: auto;
+		aspect-ratio: 4 / 5;
+		object-fit: cover;
+		object-position: 50% 30%;
+		@include petal($flip: true);
+	}
+
+	.about__text {
+		max-width: 34rem;
+
+		h2 {
+			@include section-title;
+			margin-bottom: 1.5rem;
+		}
+
+		p + p {
+			margin-top: 1rem;
+		}
+	}
+</style>

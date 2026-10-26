@@ -1,0 +1,64 @@
+// DermaSense brand styles, v0.1
+// Fonts: https://fonts.google.com/specimen/Zilla+Slab and /Nunito+Sans
+//
+// Sass-variabelen. Deze partial geeft zelf geen CSS-uitvoer, dus je kunt hem
+// overal veilig gebruiken met: @use "../styles/variables" as *;
+
+// Brand
+$ds-leaf-green: #5AAA3E;
+$ds-blossom-orange: #F7991C;
+$ds-peach: #F9C98A;
+$ds-sage: #A9C991;
+
+// Functional
+$ds-primary: #3F7F2D;
+$ds-primary-hover: #386F28;
+$ds-orange-text: #A85C0A;
+$ds-error: #B3412E;
+
+// Surfaces and text
+$ds-background: #FCF9F4;
+$ds-surface: #FFFFFF;
+$ds-sage-soft: #E8F1E2;
+$ds-peach-soft: #FBE7CC;
+$ds-text: #2E3B2B;
+$ds-text-muted: #5E6A5A;
+$ds-border: #E4E6DC;
+
+// Typography
+$ds-font-heading: "Zilla Slab", Georgia, serif;
+$ds-font-body: "Nunito Sans", system-ui, sans-serif;
+
+// Shapes
+$ds-radius-sm: 6px;
+$ds-radius-md: 12px;
+$ds-radius-lg: 20px;
+$ds-radius-pill: 999px;
+$ds-shadow: 0 1px 2px rgba(46, 59, 43, .06), 0 6px 20px rgba(46, 59, 43, .07);
+
+// Alle tokens als map, zodat ze in één keer als CSS custom properties
+// uitgeschreven kunnen worden (zie global.scss).
+$ds-tokens: (
+  "leaf-green": $ds-leaf-green,
+  "blossom-orange": $ds-blossom-orange,
+  "peach": $ds-peach,
+  "sage": $ds-sage,
+  "primary": $ds-primary,
+  "primary-hover": $ds-primary-hover,
+  "orange-text": $ds-orange-text,
+  "error": $ds-error,
+  "background": $ds-background,
+  "surface": $ds-surface,
+  "sage-soft": $ds-sage-soft,
+  "peach-soft": $ds-peach-soft,
+  "text": $ds-text,
+  "text-muted": $ds-text-muted,
+  "border": $ds-border,
+  "font-heading": $ds-font-heading,
+  "font-body": $ds-font-body,
+  "radius-sm": $ds-radius-sm,
+  "radius-md": $ds-radius-md,
+  "radius-lg": $ds-radius-lg,
+  "radius-pill": $ds-radius-pill,
+  "shadow": $ds-shadow,
+);

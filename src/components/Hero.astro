@@ -1,0 +1,119 @@
+---
+import { Image } from 'astro:assets';
+import heroImage from '../assets/hero.jpg';
+import { hero } from '../data/site';
+---
+
+<section class="hero" id="top">
+	<div class="hero__text">
+		<h1 class="hero__quote">{hero.quote}</h1>
+		<p class="hero__intro">{hero.intro}</p>
+		<a href="#behandelingen" class="hero__link">Bekijk de behandelingen</a>
+	</div>
+	<!-- PLACEHOLDER: foto via Unsplash (https://images.unsplash.com/photo-1683408640631-2c99fff964d7) -->
+	<Image
+		src={heroImage}
+		alt="Een vrouw ligt met gesloten ogen ontspannen onder een witte handdoek tijdens een gezichtsbehandeling"
+		class="hero__image"
+		widths={[640, 960, 1280, 1600, 2000]}
+		sizes="(min-width: 1040px) 58vw, 100vw"
+		loading="eager"
+		fetchpriority="high"
+	/>
+</section>
+
+<style lang="scss">
+	@use '../styles/variables' as *;
+	@use '../styles/mixins' as *;
+
+	.hero {
+		display: grid;
+		gap: 2.5rem;
+		padding: 1.25rem 1.25rem 4rem;
+
+		@include lg {
+			grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+			align-items: center;
+			gap: 4rem;
+			// Tekst lijnt uit met de container, de foto loopt door tot de rand.
+			padding: 2.5rem 0 6rem max(1.25rem, calc((100vw - 1160px) / 2));
+		}
+	}
+
+	.hero__text {
+		max-width: 34rem;
+	}
+
+	.hero__quote {
+		font-family: $ds-font-heading;
+		font-weight: 400;
+		font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+		line-height: 1.05;
+		letter-spacing: -0.01em;
+		color: $ds-text;
+	}
+
+	.hero__intro {
+		margin-top: 1.5rem;
+		max-width: 28rem;
+		color: $ds-text-muted;
+		font-size: 1.125rem;
+	}
+
+	.hero__link {
+		display: inline-block;
+		margin-top: 2rem;
+		padding-bottom: 0.2rem;
+		border-bottom: 2px solid $ds-peach;
+		color: $ds-primary;
+		font-weight: 700;
+		text-decoration: none;
+		transition: border-color 0.2s ease;
+
+		&:hover {
+			border-color: $ds-blossom-orange;
+		}
+	}
+
+	:global(.hero__image) {
+		order: -1;
+		width: 100%;
+		aspect-ratio: 1 / 1;
+		object-fit: cover;
+		// Gezicht in beeld; het merklogo op de hoofdband (linksonder) valt buiten de uitsnede.
+		object-position: 72% 40%;
+		@include petal;
+
+		@include lg {
+			order: 0;
+			aspect-ratio: auto;
+			height: min(78vh, 720px);
+			// Alleen links het bloemblad; rechts loopt de foto de pagina uit.
+			border-radius: 48% 0 0 12px / 36% 0 0 12px;
+		}
+	}
+
+	// Het enige moment van beweging: de foto ontvouwt zich bij het laden.
+	@media (prefers-reduced-motion: no-preference) {
+		:global(.hero__image) {
+			animation: unfold 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+		}
+
+		.hero__text {
+			animation: settle 1.2s 0.3s ease-out both;
+		}
+	}
+
+	@keyframes unfold {
+		from {
+			opacity: 0;
+			transform: scale(0.96);
+		}
+	}
+
+	@keyframes settle {
+		from {
+			opacity: 0;
+		}
+	}
+</style>
