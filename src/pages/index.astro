@@ -1,23 +1,21 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
+import Intro from '../components/Intro.astro';
 import Treatments from '../components/Treatments.astro';
+import Reasons from '../components/Reasons.astro';
 import Brand from '../components/Brand.astro';
 import About from '../components/About.astro';
-import Contact from '../components/Contact.astro';
 ---
 
 <Layout
-	title="DermaSense | Schoonheidsspecialist Marleen Hempel"
-	description="Persoonlijke huidverzorging met natuurlijke en vegan producten van Dr. Baumann. Schoonheidssalon DermaSense van Marleen Hempel."
+	title="DermaSense | Schoonheidsspecialist in Oud-Beijerland"
+	description="Bionome huidverzorging volledig op maat in een rustige salon in Oud-Beijerland. Met de hand, zonder apparaten, met producten van Dr. Baumann."
 >
-	<Header />
-	<main>
-		<Hero />
-		<Treatments />
-		<Brand />
-		<About />
-	</main>
-	<Contact />
+	<Hero />
+	<Intro />
+	<Treatments />
+	<Reasons />
+	<Brand />
+	<About />
 </Layout>

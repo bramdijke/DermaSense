@@ -1,79 +1,148 @@
 // Alle teksten en gegevens van de site op één plek.
-// Alles met "PLACEHOLDER" is verzonnen en moet nog vervangen worden.
+// Alles met "PLACEHOLDER" is nog niet definitief en moet nog vervangen worden.
 
 export const contact = {
-  // Adres en openingstijden: Google Maps / pedicure.nl
+  // Adres: Google Maps / pedicure.nl
   street: 'Frenkelerf 12',
   city: '3263 EE Oud-Beijerland',
   mapsHref: 'https://maps.app.goo.gl/Te936jaGsS3joVcY8',
-  hours: 'Alleen op afspraak',
-  // PLACEHOLDER: telefoon en e-mail niet gevonden
+  hours: 'Behandeling en advies alleen volgens afspraak.',
+  phoneNote: 'Om rust tijdens de behandeling te bewaren, neem ik tijdens de massages geen telefoon aan.',
+  // PLACEHOLDER: telefoonnummer, WhatsApp-nummer en e-mail niet gevonden
   phone: '06 12 34 56 78',
   phoneHref: 'tel:+31612345678',
+  whatsappHref: 'https://wa.me/31612345678',
   email: 'info@dermasense.nl',
 };
 
 export const hero = {
-  // PLACEHOLDER
-  quote: 'Rust voor je huid, aandacht voor jou.',
-  intro:
-    'Persoonlijke huidverzorging in een rustige salon, met natuurlijke en vegan producten van Dr. Baumann.',
+  title: ['Rust en balans voor je huid,', 'aandacht voor jou!'],
+  intro: 'Bionome huidverzorging volledig op maat in een rustige salon.',
 };
 
-// PLACEHOLDER: behandelingen, duur en prijzen
-export const treatments = [
+export const intro = {
+  statement:
+    'Ik werk bewust, uitsluitend met mijn handen, zonder apparaten en zonder naalden en agressieve peelings.',
+  emphasis: 'Een apparaat kan niet voelen, dat maakt het merkbare verschil.',
+};
+
+export const reasons = {
+  title: 'Een gezonde huid is een mooie huid en cruciaal voor je algehele gezondheid',
+  lead: 'Het verzorgen, beschermen en gezond houden van de huid is van groot belang, omdat:',
+  items: [
+    'De huid een essentieel onderdeel is van ons immuunsysteem.',
+    'De bacterieflora en de huidbarrière nuttig en belangrijk zijn.',
+    'De celreserves van de huid beperkt zijn.',
+  ],
+};
+
+export const treatmentsIntro = {
+  title: 'Gezichtsbehandelingen',
+  subtitle: 'De natuurlijke schoonheid van de producten van Dr. Baumann',
+  lead: 'Ik zie en voel wat jouw huid nodig heeft én weet wat juist niet.',
+};
+
+type Treatment = {
+  name: string;
+  description?: string;
+  note?: string;
+  duration?: string;
+  price?: string;
+};
+
+export const treatments: Treatment[] = [
   {
-    name: 'Gezichtsbehandeling',
-    description: 'Reinigen, peelen, een ontspannende massage en een masker afgestemd op jouw huid.',
-    duration: '60 min',
-    price: '€ 65',
+    name: 'Kennismaking met huidanalyse en gezichtsbehandeling Compact',
+    note: 'Eenmalig te boeken voor nieuwe klanten',
+    duration: 'ca. 45 min',
+    // PLACEHOLDER: prijs
+    price: '€ 00,-',
   },
   {
-    name: 'Dieptereiniging',
-    description: 'Grondige reiniging voor een onzuivere of vette huid, met extra aandacht voor de poriën.',
-    duration: '75 min',
-    price: '€ 80',
+    name: 'Balans gezichtsbehandeling met massage',
+    description: 'Reiniging en voeding, geheel aangepast aan de huidconditie van het moment.',
+    duration: 'ca. 60 min',
+    // PLACEHOLDER: prijs
+    price: '€ 00,-',
   },
   {
-    name: 'Anti-aging behandeling',
-    description: 'Voedt en versterkt de huid met intensieve serums en een verstevigende massage.',
-    duration: '90 min',
-    price: '€ 95',
-  },
-  {
-    name: 'Huidanalyse & advies',
-    description: 'We bekijken samen je huid en stellen een verzorgingsplan voor thuis op.',
-    duration: '30 min',
-    price: '€ 35',
-  },
-  {
-    name: 'Wenkbrauwen & wimpers',
-    description: 'Epileren, in model brengen en verven van wenkbrauwen en wimpers.',
-    duration: '30 min',
-    price: '€ 25',
-  },
-  {
-    name: 'Harsen',
-    description: 'Ontharen van gezicht, oksels, armen of benen met zachte hars.',
-    duration: 'vanaf 15 min',
-    price: 'vanaf € 15',
+    name: 'Body Sugaring',
+    description: 'Mild ontharen met suikerpasta van bovenlip en/of kin of oksels.',
   },
 ];
 
 export const brand = {
   name: 'Dr. Baumann',
   tagline: 'Gezonde huidverzorging op wetenschappelijke basis',
-  claims: ['dermatologisch ondersteund', 'vegan', 'huidcompatibel'],
-  // PLACEHOLDER
   body:
-    'Marleen werkt uitsluitend met producten van Dr. Baumann. Ze zijn 100% natuurlijk en vegan, vrij van onnodige toevoegingen en geschikt voor elke huid, ook de gevoelige.',
+    'Bionome huidverzorging die volledig in harmonie is met de natuurlijke bouw en stofwisseling van de menselijke huid, het milieu en dierenwelzijn.',
+  skinIdent: [
+    'Huididentieke ingrediënten',
+    'Vrij van parfum en conserveerstoffen (ook natuurlijke)',
+    'Vrij van alle bekende cosmetische allergenen',
+    'Vrij van minerale olie',
+    'Vegan en PETA gecertificeerd',
+    'Gegarandeerd vrij van microplastics',
+  ],
+  science:
+    'Dr. Baumann producten bevatten alleen stoffen waarvan wetenschappelijk is aangetoond dat ze een voordeel hebben voor de huid en waarvan de werking ook duidelijk is gedocumenteerd.',
+};
+
+// Verdieping voor de Dr. Baumann-pagina ("waarschijnlijk teveel, maar bewaar ik nog even").
+export const bionome = {
+  title: 'Wat is gezonde bionome huidverzorging?',
+  paragraphs: [
+    'Cosmetica die volledig in harmonie is met de natuurlijke bouw en stofwisseling van de menselijke huid, het milieu en dierenwelzijn.',
+    'Risicostoffen (allergenen) worden uitgesloten en de samenstelling van alle producten is op basis van huididentieke of huidgelijkende cosmetische ingrediënten, die de huidbarrière gezond houden.',
+    'Deze claim gaat veel verder dan “natuurlijke” cosmetica. Wij zijn immers geen planten en daarbij, planten en kruiden kunnen giftig zijn en ook allergie en huidirritatie veroorzaken.',
+  ],
+};
+
+export const allergy = {
+  title: 'Allergie',
+  paragraphs: [
+    'Geur- en conserveerstoffen (ook de natuurlijke) en chemische UV-filters hebben een hoog allergiepotentieel.',
+    'Allergenen veroorzaken vaak jeuk, roodheid en eczeem. Door te krabben beschadig je de bovenste huidlaag (de huidbarrière). Hierdoor verliest de huid vocht, droogt ze uit en wordt ze matter en grauwer. Een droge, beschadigde huid mist de gezonde, fitte uitstraling van een goed gehydrateerde huid.',
+    'Een allergische reactie triggert een ontstekingsreactie in de huid. Hierbij komen vrije radicalen en enzymen vrij die gezond collageen en elastine afbreken, de bouwstenen die de huid stevig en elastisch houden.',
+    'Chronische blootstelling aan allergenen verzwakt de natuurlijke vetbarrière. Een verzwakte barrière leidt tot meer vochtverlies (TEWL), waardoor de huid droger wordt en fijne lijntjes sneller zichtbaar zijn.',
+  ],
+};
+
+export const preservatives = {
+  title: 'Waarom de huid ‘moe’ en uitgeput raakt van conserveermiddelen',
+  items: [
+    {
+      title: 'Aantasting van het huidmicrobioom',
+      text: 'Conserveermiddelen zijn in cosmetica bedoeld om bacteriën en schimmels in het potje te doden. Eenmaal op de huid stoppen ze echter niet met werken: ze kunnen ook de goede bacteriën op je huid doden. Dit verstoort de natuurlijke beschermlaag, waardoor de huid verzwakt.',
+    },
+    {
+      title: 'Voortdurende stress voor het immuunsysteem',
+      text: 'Traditionele conserveermiddelen en allergenen worden door het immuunsysteem van de huid gezien als ‘vreemde indringers’. De huid moet constant in de verdediging, wat kan leiden tot irritaties, roodheid en vroegtijdige huidveroudering.',
+    },
+    {
+      title: 'Verlies van vitaliteit',
+      text: 'Omdat de huid al haar energie moet steken in het herstellen van de barrière die door agressieve stoffen wordt aangetast, verliest ze haar gezonde uitstraling. De huid oogt daardoor dof, droog of simpelweg ‘moe’.',
+    },
+  ],
 };
 
 export const about = {
-  // PLACEHOLDER
-  paragraphs: [
-    'Hoi, ik ben Marleen Hempel. Al meer dan vijftien jaar help ik vrouwen en mannen om zich goed te voelen in hun huid.',
-    'Bij mij heb je de tijd. Elke behandeling begint met een rustig gesprek, zodat ik precies weet wat jouw huid nodig heeft. Ik werk alleen met natuurlijke en vegan producten, omdat ik geloof dat goede verzorging niet ten koste hoeft te gaan van je huid of van dieren.',
-    'Mijn salon is een plek om even helemaal tot rust te komen. Welkom!',
+  intro:
+    'Aangenaam kennis te maken. Mijn naam is Marleen Hempel en ik heb sinds 1997 een salon voor huidverzorging in Oud-Beijerland.',
+  quote: 'Een gezonde huid is een mooie, stralende huid.',
+  facts: [
+    { value: '1997', label: 'eigen salon in Oud-Beijerland' },
+    { value: '2004', label: 'werk ik met Dr. Baumann' },
+    { value: 'Vak­gediplomeerd', label: 'schoonheidsspecialist en huidcoach' },
+  ],
+  story: [
+    'Ik ben vakgediplomeerd schoonheidsspecialist en huidcoach. Ik heb diverse massagecursussen gevolgd en hou mijn vakkennis op peil door seminars, workshops en e-learnings.',
+    'Nadat ik een contactallergie had opgebouwd, begon een intensieve zoektocht naar gezonde huidverzorging. Ik kwam erachter dat het in de cosmeticawereld om marketing gaat en niet om de inhoud. Dat er veel stoffen in cosmetica zitten die de huid beschadigen en dat er veel agressieve behandelingen worden gegeven, die dat ook doen.',
+  ],
+  pullQuote: 'Zelf werk ik nog altijd “gewoon” met mijn handen en zonder apparatuur. Een apparaat kan niet voelen en daar gaat het vaak mis.',
+  story2: [
+    'Ik ben niet een persoon die overal laat horen dat ik de beste behandeling geef. Dit laat ik aan jou over om te ervaren wanneer je bij mij in de praktijk komt.',
+    'Waar ik wel heilig van overtuigd ben is de kwaliteit van de producten die ik sinds 2004 gebruik en verkoop in de praktijk. Wanneer je de producten zelf al gebruikt, zal je dit beamen. Wanneer je nog nooit kennis hebt gemaakt met mijn producten, zal er een wereld voor je opengaan.',
+    'Mijn belangrijkste doel is huidgezondheid. De huid, in overeenstemming met haar fysiologische eigenschappen, verzorgen, beschermen en gezond houden voor een lange periode.',
   ],
 };

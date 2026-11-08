@@ -1,4 +1,5 @@
 ---
+import WhatsappIcon from './WhatsappIcon.astro';
 import { contact } from '../data/site';
 
 const year = new Date().getFullYear();
@@ -6,33 +7,47 @@ const year = new Date().getFullYear();
 
 <footer class="contact" id="contact" aria-labelledby="contact-titel">
 	<div class="container">
+		<div class="contact__hero">
+			<p class="label">Contact</p>
+			<h2 id="contact-titel">
+				Afspraak maken of <em>een vraag?</em>
+			</h2>
+			<p class="contact__lead">{contact.hours}</p>
+			<a href={contact.whatsappHref} class="contact__whatsapp" target="_blank" rel="noopener">
+				<WhatsappIcon class="contact__icon" />
+				<span>Stuur mij een WhatsApp</span>
+				<span class="visually-hidden"> (opent in een nieuw venster)</span>
+			</a>
+			<p class="contact__note">{contact.phoneNote}</p>
+		</div>
+
 		<div class="contact__grid">
-			<div class="contact__cta">
-				<h2 id="contact-titel">Maak een afspraak</h2>
-				<p>Bel of mail me, dan zoeken we samen een moment dat jou past.</p>
-				<a href={contact.phoneHref} class="button">Bel {contact.phone}</a>
+			<div>
+				<h3>Adres</h3>
+				<address>
+					{contact.street}<br />
+					{contact.city}
+				</address>
+				<a href={contact.mapsHref} target="_blank" rel="noopener" class="contact__link">
+					Route plannen<span class="visually-hidden"> (opent in een nieuw venster)</span>
+				</a>
 			</div>
 
 			<div>
-				<h3>Contact</h3>
-				<address>
-					{contact.street}<br />
-					{contact.city}<br />
-					<a href={contact.mapsHref} target="_blank" rel="noopener">Route plannen</a><br />
-					<a href={contact.phoneHref}>{contact.phone}</a><br />
-					<a href={'mailto:' + contact.email}>{contact.email}</a>
-				</address>
+				<h3>Telefoon & e-mail</h3>
+				<a href={contact.phoneHref} class="contact__link">{contact.phone}</a><br />
+				<a href={'mailto:' + contact.email} class="contact__link">{contact.email}</a>
 			</div>
 
 			<div>
 				<h3>Openingstijden</h3>
-				<p>{contact.hours}</p>
+				<p>Alleen op afspraak</p>
 			</div>
 		</div>
 
 		<div class="contact__bottom">
 			<img src="/Logo_Derma_sense_def.jpg" alt="DermaSense" width="827" height="157" loading="lazy" />
-			<p>© {year} DermaSense, Marleen Hempel</p>
+			<p>© {year} DermaSense, Marleen Hempel · Oud-Beijerland</p>
 		</div>
 	</div>
 </footer>
@@ -42,51 +57,86 @@ const year = new Date().getFullYear();
 	@use '../styles/mixins' as *;
 
 	.contact {
-		padding-block: 5rem 2.5rem;
+		padding-block: var(--section) 2.5rem;
 		background: $ds-sage-soft;
+	}
 
-		@include lg {
-			padding-block: 7rem 3rem;
+	.contact__hero {
+		display: grid;
+		gap: 1.5rem;
+		justify-items: start;
+		padding-bottom: clamp(3.5rem, 7vw, 6rem);
+		border-bottom: 1px solid rgba($ds-primary, 0.18);
+
+		h2 {
+			font-family: $ds-font-heading;
+			font-weight: 400;
+			font-size: clamp(2.75rem, 1rem + 6.5vw, 7.5rem);
+			line-height: 0.95;
+			letter-spacing: -0.035em;
+			max-width: 12ch;
+
+			em {
+				color: $ds-primary;
+			}
 		}
+	}
+
+	.contact__lead {
+		max-width: 28rem;
+		font-size: 1.125rem;
+	}
+
+	.contact__whatsapp {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.85rem;
+		margin-top: 0.5rem;
+		padding: 1.1rem 1.75rem 1.1rem 1.4rem;
+		border-radius: $ds-radius-pill;
+		background: $ds-primary;
+		color: $ds-surface;
+		font-weight: 700;
+		font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+		text-decoration: none;
+		transition: background-color 0.25s $ease-out, transform 0.4s $ease-out;
+
+		@include hover {
+			&:hover {
+				background: $ds-primary-hover;
+				transform: translateY(-2px);
+			}
+		}
+	}
+
+	:global(.contact__icon) {
+		width: 1.6rem;
+		height: 1.6rem;
+		flex: none;
+	}
+
+	.contact__note {
+		max-width: 28rem;
+		color: $ds-text-muted;
+		font-size: 0.9375rem;
 	}
 
 	.contact__grid {
 		display: grid;
-		gap: 3rem;
+		gap: 2.5rem;
+		padding-block: clamp(3rem, 6vw, 5rem);
 
 		@include md {
-			grid-template-columns: repeat(2, 1fr);
-		}
-
-		@include lg {
-			grid-template-columns: 5fr 3fr 4fr;
-			gap: 4rem;
+			grid-template-columns: repeat(3, 1fr);
+			gap: 2rem;
 		}
 
 		h3 {
 			margin-bottom: 0.75rem;
-			font-family: $ds-font-heading;
-			font-weight: 500;
-			font-size: 1.375rem;
-		}
-	}
-
-	.contact__cta {
-		@include md {
-			grid-column: 1 / -1;
-		}
-
-		@include lg {
-			grid-column: auto;
-		}
-
-		h2 {
-			@include section-title;
-		}
-
-		p {
-			margin-block: 1rem 2rem;
-			max-width: 24rem;
+			font-size: 0.8125rem;
+			font-weight: 700;
+			letter-spacing: 0.12em;
+			text-transform: uppercase;
 			color: $ds-text-muted;
 		}
 	}
@@ -95,15 +145,23 @@ const year = new Date().getFullYear();
 		font-style: normal;
 	}
 
+	.contact__link {
+		display: inline-block;
+		margin-top: 0.25rem;
+		font-weight: 700;
+		text-underline-offset: 0.25em;
+		text-decoration-thickness: 1px;
+		overflow-wrap: anywhere;
+	}
+
 	.contact__bottom {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
 		gap: 1.5rem;
-		margin-top: 5rem;
 		padding-top: 2rem;
-		border-top: 1px solid rgba($ds-primary, 0.15);
+		border-top: 1px solid rgba($ds-primary, 0.18);
 		color: $ds-text-muted;
 		font-size: 0.9375rem;
 

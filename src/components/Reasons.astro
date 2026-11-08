@@ -1,0 +1,105 @@
+---
+import { reasons } from '../data/site';
+---
+
+<section class="reasons" aria-labelledby="reasons-titel">
+	<div class="container">
+		<div class="reasons__head">
+			<p class="label">Huidgezondheid</p>
+			<h2 id="reasons-titel">{reasons.title}</h2>
+			<p class="reasons__lead">{reasons.lead}</p>
+		</div>
+
+		<ol class="reasons__list">
+			{
+				reasons.items.map((item, i) => (
+					<li class="reason" data-reveal style={`--i: ${i}`}>
+						<span class="reason__num" aria-hidden="true">
+							{i + 1}
+						</span>
+						<p>{item}</p>
+					</li>
+				))
+			}
+		</ol>
+	</div>
+</section>
+
+<style lang="scss">
+	@use '../styles/variables' as *;
+	@use '../styles/mixins' as *;
+
+	.reasons {
+		padding-block: 0 var(--section);
+		background: $ds-surface;
+	}
+
+	.reasons__head {
+		display: grid;
+		gap: 1.25rem;
+		margin-bottom: clamp(3rem, 6vw, 5rem);
+		padding-top: var(--section);
+		border-top: 1px solid rgba($ds-text, 0.08);
+
+		h2 {
+			@include section-title;
+			max-width: 20ch;
+		}
+	}
+
+	.reasons__lead {
+		max-width: 34rem;
+		color: $ds-text-muted;
+		font-size: 1.125rem;
+	}
+
+	.reasons__list {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		gap: 2.5rem;
+
+		@include md {
+			grid-template-columns: repeat(3, 1fr);
+			gap: clamp(1.5rem, 3vw, 3rem);
+		}
+	}
+
+	.reason {
+		display: grid;
+		align-content: start;
+		gap: 1.25rem;
+
+		// Trap-effect: elke reden staat iets lager dan de vorige.
+		@include md {
+			&:nth-child(2) { margin-top: 3.5rem; }
+			&:nth-child(3) { margin-top: 7rem; }
+		}
+
+		p {
+			max-width: 20rem;
+			font-family: $ds-font-heading;
+			font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+			line-height: 1.25;
+		}
+	}
+
+	.reason__num {
+		display: grid;
+		place-items: center;
+		width: 4.5rem;
+		height: 4.5rem;
+		background: $ds-sage-soft;
+		color: $ds-primary;
+		font-family: $ds-font-heading;
+		font-style: italic;
+		font-size: 2rem;
+		@include petal;
+
+		.reason:nth-child(2) & {
+			background: $ds-peach-soft;
+			color: $ds-orange-text;
+		}
+	}
+</style>

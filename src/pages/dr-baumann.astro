@@ -1,0 +1,286 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import { allergy, bionome, brand, preservatives } from '../data/site';
+
+const toc = [
+  { id: 'bionome', label: bionome.title },
+  { id: 'allergie', label: allergy.title },
+  { id: 'conserveermiddelen', label: 'Conserveermiddelen' },
+];
+---
+
+<Layout
+	title="Dr. Baumann | DermaSense Oud-Beijerland"
+	description="Dr. Baumann: bionome huidverzorging op wetenschappelijke basis. Huididentieke ingrediënten, vrij van parfum, conserveerstoffen en bekende allergenen. Vegan en PETA gecertificeerd."
+>
+	<PageHero label="Dr. Baumann" title={brand.tagline} lead={brand.body} />
+
+	<section class="skinident" aria-labelledby="skinident-titel">
+		<div class="container skinident__inner">
+			<div class="skinident__intro" data-reveal>
+				<h2 id="skinident-titel">SkinIdent <em>Dr. Baumann</em></h2>
+				<p>{brand.science}</p>
+			</div>
+
+			<ol class="skinident__list">
+				{
+					brand.skinIdent.map((item, i) => (
+						<li data-reveal style={`--i: ${i % 2}`}>
+							<span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+							{item}
+						</li>
+					))
+				}
+			</ol>
+		</div>
+	</section>
+
+	<section class="read" aria-label="Verdieping">
+		<div class="container read__inner">
+			<nav class="read__toc" aria-label="Op deze pagina">
+				<p class="label">Verdieping</p>
+				<ol>
+					{toc.map((t) => <li><a href={`#${t.id}`}>{t.label}</a></li>)}
+				</ol>
+			</nav>
+
+			<div class="read__body">
+				<article id="bionome" class="read__part" data-reveal>
+					<h2>{bionome.title}</h2>
+					{bionome.paragraphs.map((p, i) => <p class:list={{ 'read__lead': i === 0 }}>{p}</p>)}
+				</article>
+
+				<article id="allergie" class="read__part" data-reveal>
+					<h2>{allergy.title}</h2>
+					{allergy.paragraphs.map((p, i) => <p class:list={{ 'read__lead': i === 0 }}>{p}</p>)}
+				</article>
+
+				<article id="conserveermiddelen" class="read__part" data-reveal>
+					<h2>{preservatives.title}</h2>
+					<ol class="read__points">
+						{
+							preservatives.items.map((item, i) => (
+								<li>
+									<span class="read__num" aria-hidden="true">
+										{i + 1}
+									</span>
+									<div>
+										<h3>{item.title}</h3>
+										<p>{item.text}</p>
+									</div>
+								</li>
+							))
+						}
+					</ol>
+				</article>
+			</div>
+		</div>
+	</section>
+</Layout>
+
+<style lang="scss">
+	@use '../styles/variables' as *;
+	@use '../styles/mixins' as *;
+
+	// SkinIdent: groen blok met de zes kenmerken.
+	.skinident {
+		padding-block: var(--section);
+		background: $ds-primary;
+		color: $ds-surface;
+		border-radius: clamp(2rem, 6vw, 5rem) clamp(2rem, 6vw, 5rem) 0 0;
+	}
+
+	.skinident__inner {
+		display: grid;
+		gap: 3.5rem;
+
+		@include lg {
+			grid-template-columns: 5fr 7fr;
+			gap: clamp(3rem, 7vw, 8rem);
+			align-items: start;
+		}
+	}
+
+	.skinident__intro {
+		display: grid;
+		gap: 1.75rem;
+
+		@include lg {
+			position: sticky;
+			top: 7rem;
+		}
+
+		h2 {
+			@include section-title;
+			color: $ds-surface;
+
+			em {
+				color: $ds-peach;
+			}
+		}
+
+		p {
+			max-width: 30rem;
+			color: rgba($ds-surface, 0.9);
+			font-size: 1.125rem;
+		}
+	}
+
+	.skinident__list {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		gap: 1px;
+		background: rgba($ds-surface, 0.2);
+		border: 1px solid rgba($ds-surface, 0.2);
+		border-radius: $ds-radius-lg;
+		overflow: hidden;
+
+		@include md {
+			grid-template-columns: repeat(2, 1fr);
+		}
+
+		li {
+			display: grid;
+			align-content: space-between;
+			gap: 1.25rem;
+			padding: 1.5rem;
+
+			@include md {
+				gap: 2.5rem;
+				min-height: 11rem;
+				padding: 1.75rem;
+			}
+
+			background: $ds-primary;
+			font-family: $ds-font-heading;
+			font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+			line-height: 1.2;
+
+			span {
+				font-style: italic;
+				font-size: 1rem;
+				color: $ds-peach;
+			}
+		}
+	}
+
+	// Verdieping: rustige leeskolom met inhoudsopgave ernaast.
+	.read {
+		padding-block: var(--section);
+		background: $ds-surface;
+	}
+
+	.read__inner {
+		display: grid;
+		gap: 3rem;
+
+		@include lg {
+			grid-template-columns: 4fr 8fr;
+			gap: clamp(3rem, 7vw, 8rem);
+			align-items: start;
+		}
+	}
+
+	.read__toc {
+		@include lg {
+			position: sticky;
+			top: 7rem;
+		}
+
+		ol {
+			list-style: none;
+			padding: 0;
+			margin: 1.25rem 0 0;
+			border-top: 1px solid rgba($ds-text, 0.12);
+		}
+
+		li {
+			border-bottom: 1px solid rgba($ds-text, 0.12);
+		}
+
+		a {
+			display: block;
+			padding-block: 0.85rem;
+			color: $ds-text;
+			font-weight: 600;
+			text-decoration: none;
+			transition: color 0.3s $ease-out, transform 0.5s $ease-out;
+
+			@include hover {
+				&:hover {
+					color: $ds-primary;
+					transform: translateX(0.35rem);
+				}
+			}
+		}
+	}
+
+	.read__body {
+		display: grid;
+		gap: clamp(4rem, 8vw, 7rem);
+		max-width: 44rem;
+	}
+
+	.read__part {
+		scroll-margin-top: 6rem;
+
+		h2 {
+			@include section-title;
+			font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+			margin-bottom: 1.75rem;
+		}
+
+		p + p {
+			margin-top: 1.1rem;
+		}
+	}
+
+	.read__lead {
+		font-family: $ds-font-heading;
+		font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+		line-height: 1.3;
+		color: $ds-orange-text;
+	}
+
+	.read__points {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		gap: 2.25rem;
+
+		li {
+			display: grid;
+			grid-template-columns: 3.25rem minmax(0, 1fr);
+			gap: 1.25rem;
+		}
+
+		h3 {
+			margin-bottom: 0.5rem;
+			font-family: $ds-font-heading;
+			font-weight: 500;
+			font-size: 1.5rem;
+			line-height: 1.2;
+		}
+
+		p {
+			color: $ds-text-muted;
+		}
+	}
+
+	.read__num {
+		display: grid;
+		place-items: center;
+		width: 3.25rem;
+		height: 3.25rem;
+		background: $ds-peach-soft;
+		color: $ds-orange-text;
+		font-family: $ds-font-heading;
+		font-style: italic;
+		font-size: 1.5rem;
+		@include petal;
+	}
+</style>

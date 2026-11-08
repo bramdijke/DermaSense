@@ -1,0 +1,82 @@
+---
+import WhatsappIcon from './WhatsappIcon.astro';
+import { contact } from '../data/site';
+---
+
+<!-- Mobiel: afspraakknop binnen bereik van de duim, zodra de bovenkant van de pagina uit beeld is. -->
+<div class="mobile-cta" aria-hidden="true">
+	<a href={contact.whatsappHref} class="mobile-cta__button" target="_blank" rel="noopener" tabindex="-1">
+		<WhatsappIcon class="mobile-cta__icon" />
+		Afspraak via WhatsApp
+	</a>
+</div>
+
+<script>
+	const bar = document.querySelector<HTMLElement>('.mobile-cta');
+	const top = document.querySelector('#top');
+	const footer = document.querySelector('#contact');
+
+	if (bar && top && footer && 'IntersectionObserver' in window) {
+		let topVisible = true;
+		let footerVisible = false;
+		const update = () => {
+			const show = !topVisible && !footerVisible;
+			bar.classList.toggle('is-visible', show);
+			bar.setAttribute('aria-hidden', String(!show));
+			bar.querySelector('a')?.setAttribute('tabindex', show ? '0' : '-1');
+		};
+		new IntersectionObserver(([e]) => {
+			topVisible = e.isIntersecting;
+			update();
+		}).observe(top);
+		new IntersectionObserver(([e]) => {
+			footerVisible = e.isIntersecting;
+			update();
+		}).observe(footer);
+	}
+</script>
+
+<style lang="scss">
+	@use '../styles/variables' as *;
+	@use '../styles/mixins' as *;
+
+	.mobile-cta {
+		position: fixed;
+		left: 50%;
+		bottom: calc(1rem + env(safe-area-inset-bottom));
+		z-index: 40;
+		transform: translate(-50%, 150%);
+		transition: transform 0.6s $ease-out;
+
+		&.is-visible {
+			transform: translate(-50%, 0);
+		}
+
+		@include lg {
+			display: none;
+		}
+	}
+
+	.mobile-cta__button {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.9rem 1.5rem 0.9rem 1.2rem;
+		border-radius: $ds-radius-pill;
+		background: $ds-primary;
+		color: $ds-surface;
+		font-weight: 700;
+		white-space: nowrap;
+		text-decoration: none;
+		box-shadow: 0 10px 30px rgba($ds-text, 0.25);
+	}
+
+	:global(.mobile-cta__icon) {
+		width: 1.35rem;
+		height: 1.35rem;
+	}
+
+	:global(html.menu-open) .mobile-cta {
+		transform: translate(-50%, 150%);
+	}
+</style>

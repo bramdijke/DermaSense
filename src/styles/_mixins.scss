@@ -3,8 +3,14 @@
 $bp-md: 760px;
 $bp-lg: 1040px;
 
+// Beweging: rustig en "ademend", passend bij een salon.
+$ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+$ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+
 @mixin md { @media (min-width: $bp-md) { @content; } }
 @mixin lg { @media (min-width: $bp-lg) { @content; } }
+@mixin hover { @media (hover: hover) and (pointer: fine) { @content; } }
+@mixin motion { @media (prefers-reduced-motion: no-preference) { @content; } }
 
 // Bloemblad-vorm uit het logo: twee ronde en twee spitse hoeken.
 @mixin petal($flip: false) {
@@ -17,8 +23,39 @@ $bp-lg: 1040px;
 
 @mixin section-title {
   font-family: $ds-font-heading;
-  font-weight: 500;
-  font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
-  line-height: 1.15;
+  font-weight: 400;
+  font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4.25rem);
+  line-height: 1;
+  letter-spacing: -0.025em;
   color: $ds-text;
+}
+
+// Klein label boven een sectie, met een bloemblaadje ervoor.
+@mixin label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: $ds-font-body;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: $ds-orange-text;
+
+  &::before {
+    content: "";
+    width: 0.7rem;
+    height: 0.7rem;
+    background: $ds-blossom-orange;
+    @include petal;
+  }
+}
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

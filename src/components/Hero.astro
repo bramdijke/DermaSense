@@ -1,119 +1,274 @@
 ---
 import { Image } from 'astro:assets';
 import heroImage from '../assets/hero.jpg';
-import { hero } from '../data/site';
+import { contact, hero } from '../data/site';
+
+// Twee regels: de tweede cursief en in het oranje. Elk woord krijgt een
+// eigen masker voor de binnenkomst-animatie.
+const lines = hero.title.map((text, i) => ({ words: text.split(' '), accent: i === 1 }));
+let n = 0;
 ---
 
 <section class="hero" id="top">
-	<div class="hero__text">
-		<h1 class="hero__quote">{hero.quote}</h1>
-		<p class="hero__intro">{hero.intro}</p>
-		<a href="#behandelingen" class="hero__link">Bekijk de behandelingen</a>
+	<p class="hero__meta label">Schoonheidssalon in Oud-Beijerland</p>
+
+	<h1 class="hero__title">
+		{
+			lines.map((line) => (
+				<span class:list={['hero__line', { 'hero__line--accent': line.accent }]}>
+					{line.words.map((word) => (
+						<span class="hero__word">
+							<span style={`--w: ${n++}`}>{word}</span>
+						</span>
+					))}
+				</span>
+			))
+		}
+	</h1>
+
+	<div class="hero__visual">
+		<div class="hero__media">
+			<div class="hero__zoom">
+				<!-- PLACEHOLDER: foto via Unsplash (https://images.unsplash.com/photo-1683408640631-2c99fff964d7) -->
+				<Image
+					src={heroImage}
+					alt="Een vrouw ligt met gesloten ogen ontspannen onder een witte handdoek tijdens een gezichtsbehandeling"
+					widths={[640, 960, 1280, 1600, 2000]}
+					sizes="(min-width: 1040px) 45vw, 100vw"
+					loading="eager"
+					fetchpriority="high"
+				/>
+			</div>
+		</div>
 	</div>
-	<!-- PLACEHOLDER: foto via Unsplash (https://images.unsplash.com/photo-1683408640631-2c99fff964d7) -->
-	<Image
-		src={heroImage}
-		alt="Een vrouw ligt met gesloten ogen ontspannen onder een witte handdoek tijdens een gezichtsbehandeling"
-		class="hero__image"
-		widths={[640, 960, 1280, 1600, 2000]}
-		sizes="(min-width: 1040px) 58vw, 100vw"
-		loading="eager"
-		fetchpriority="high"
-	/>
+
+	<div class="hero__aside">
+		<p class="hero__intro">{hero.intro}</p>
+		<div class="hero__actions">
+			<a href="#contact" class="button">Afspraak maken</a>
+			<a href="#behandelingen" class="hero__link">Bekijk behandelingen</a>
+		</div>
+		<p class="hero__note">{contact.hours}</p>
+	</div>
 </section>
 
 <style lang="scss">
 	@use '../styles/variables' as *;
 	@use '../styles/mixins' as *;
 
+	$container: 1320px;
+
 	.hero {
 		display: grid;
-		gap: 2.5rem;
-		padding: 1.25rem 1.25rem 4rem;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.75rem;
+		padding: 1.5rem var(--gutter) clamp(4rem, 8vw, 7rem);
 
 		@include lg {
-			grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-			align-items: center;
-			gap: 4rem;
-			// Tekst lijnt uit met de container, de foto loopt door tot de rand.
-			padding: 2.5rem 0 6rem max(1.25rem, calc((100vw - 1160px) / 2));
+			// Links lijnt alles uit met de container, rechts loopt de foto de pagina uit.
+			grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+			grid-template-rows: auto auto auto;
+			align-content: center;
+			column-gap: clamp(3rem, 5vw, 6rem);
+			row-gap: clamp(1.75rem, 3vw, 2.75rem);
+			min-height: calc(100svh - 4.75rem);
+			padding: 2rem 0 clamp(4rem, 7vw, 7rem) max(var(--gutter), calc((100vw - #{$container}) / 2));
 		}
 	}
 
-	.hero__text {
-		max-width: 34rem;
+	.hero__meta {
+		@include lg {
+			grid-column: 1;
+			grid-row: 1;
+		}
 	}
 
-	.hero__quote {
+	.hero__title {
 		font-family: $ds-font-heading;
 		font-weight: 400;
-		font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
-		line-height: 1.05;
-		letter-spacing: -0.01em;
+		font-size: clamp(2.75rem, 1rem + 5.2vw, 6.5rem);
+		line-height: 0.98;
+		letter-spacing: -0.035em;
 		color: $ds-text;
-	}
+		overflow-wrap: break-word;
 
-	.hero__intro {
-		margin-top: 1.5rem;
-		max-width: 28rem;
-		color: $ds-text-muted;
-		font-size: 1.125rem;
-	}
-
-	.hero__link {
-		display: inline-block;
-		margin-top: 2rem;
-		padding-bottom: 0.2rem;
-		border-bottom: 2px solid $ds-peach;
-		color: $ds-primary;
-		font-weight: 700;
-		text-decoration: none;
-		transition: border-color 0.2s ease;
-
-		&:hover {
-			border-color: $ds-blossom-orange;
+		@include lg {
+			grid-column: 1;
+			grid-row: 2;
 		}
 	}
 
-	:global(.hero__image) {
+	.hero__line {
+		display: block;
+	}
+
+	.hero__line--accent {
+		font-style: italic;
+		color: $ds-orange-text;
+		padding-left: clamp(0rem, 4vw, 4rem);
+	}
+
+	// Elk woord schuift omhoog vanuit een "masker".
+	.hero__word {
+		display: inline-block;
+		overflow: hidden;
+		vertical-align: top;
+		// Ruimte voor uitlopers (j, g) en de cursieve schuinte.
+		padding: 0 0.06em 0.12em 0;
+		margin: 0 0.12em -0.12em 0;
+
+		> span {
+			display: inline-block;
+		}
+	}
+
+	.hero__visual {
 		order: -1;
-		width: 100%;
-		aspect-ratio: 1 / 1;
-		object-fit: cover;
-		// Gezicht in beeld; het merklogo op de hoofdband (linksonder) valt buiten de uitsnede.
-		object-position: 72% 40%;
-		@include petal;
 
 		@include lg {
 			order: 0;
+			grid-column: 2;
+			grid-row: 1 / -1;
+		}
+	}
+
+	.hero__media {
+		overflow: hidden;
+		aspect-ratio: 4 / 5;
+		max-height: 62svh;
+		width: 100%;
+		@include petal;
+
+		@include md {
+			aspect-ratio: 16 / 11;
+		}
+
+		@include lg {
 			aspect-ratio: auto;
-			height: min(78vh, 720px);
+			max-height: none;
+			height: 100%;
+			min-height: 34rem;
 			// Alleen links het bloemblad; rechts loopt de foto de pagina uit.
 			border-radius: 48% 0 0 12px / 36% 0 0 12px;
 		}
 	}
 
-	// Het enige moment van beweging: de foto ontvouwt zich bij het laden.
-	@media (prefers-reduced-motion: no-preference) {
-		:global(.hero__image) {
-			animation: unfold 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
-		}
+	.hero__zoom {
+		height: 100%;
 
-		.hero__text {
-			animation: settle 1.2s 0.3s ease-out both;
+		:global(img) {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			// Gezicht in beeld; het merklogo op de hoofdband valt buiten de uitsnede.
+			object-position: 72% 40%;
 		}
 	}
 
-	@keyframes unfold {
+	.hero__aside {
+		display: grid;
+		gap: 1.75rem;
+		max-width: 30rem;
+
+		@include lg {
+			grid-column: 1;
+			grid-row: 3;
+		}
+	}
+
+	.hero__intro {
+		color: $ds-text-muted;
+		font-size: clamp(1.125rem, 1rem + 0.4vw, 1.3125rem);
+		line-height: 1.5;
+	}
+
+	.hero__actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 1rem 1.75rem;
+	}
+
+	.hero__link {
+		padding-block: 0.3rem;
+		color: $ds-text;
+		font-weight: 700;
+		text-decoration: none;
+		background: linear-gradient($ds-blossom-orange, $ds-blossom-orange) 0 100% / 100% 2px no-repeat;
+		transition: background-size 0.5s $ease-out;
+
+		@include hover {
+			&:hover {
+				background-size: 30% 2px;
+			}
+		}
+	}
+
+	.hero__note {
+		color: $ds-text-muted;
+		font-size: 0.9375rem;
+	}
+
+	@include motion {
+		.hero__word > span {
+			animation: rise 1.2s $ease-out both;
+			animation-delay: calc(0.15s + var(--w) * 0.06s);
+		}
+
+		.hero__media {
+			animation: open 1.6s $ease-in-out both;
+		}
+
+		.hero__zoom :global(img) {
+			animation: settle 2.2s $ease-out both;
+		}
+
+		.hero__meta,
+		.hero__aside {
+			animation: fade 1.2s 0.8s $ease-out both;
+		}
+
+		// De foto zakt heel licht weg terwijl je wegscrollt.
+		@supports (animation-timeline: scroll()) {
+			.hero__zoom {
+				animation: drift linear both;
+				animation-timeline: scroll(root);
+				animation-range: 0 100svh;
+			}
+		}
+	}
+
+	@keyframes rise {
 		from {
-			opacity: 0;
-			transform: scale(0.96);
+			transform: translateY(105%);
+		}
+	}
+
+	@keyframes open {
+		from {
+			clip-path: inset(100% 0 0 0);
+		}
+		to {
+			clip-path: inset(0 0 0 0);
 		}
 	}
 
 	@keyframes settle {
 		from {
+			transform: scale(1.15);
+		}
+	}
+
+	@keyframes drift {
+		to {
+			transform: scale(1.06) translateY(2.5%);
+		}
+	}
+
+	@keyframes fade {
+		from {
 			opacity: 0;
+			transform: translateY(12px);
 		}
 	}
 </style>
