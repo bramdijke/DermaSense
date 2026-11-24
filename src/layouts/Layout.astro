@@ -20,9 +20,9 @@ const { title, description } = Astro.props;
 		<meta name="description" content={description} />
 		<meta name="theme-color" content="#FCF9F4" />
 		<link rel="icon" type="image/svg+xml" href="/dermasense-logo.svg" />
-		<!-- Zelf gehoste fonts; Instrument Sans en de cursieve Fraunces (accent in de hero) worden voorgeladen. -->
-		<Font cssVariable="--font-fraunces" preload={[{ style: 'italic' }]} />
-		<Font cssVariable="--font-instrument-sans" preload />
+		<!-- Zelf gehoste fonts: Belleza (koppen) en Inter (tekst) worden voorgeladen. -->
+		<Font cssVariable="--font-belleza" preload />
+		<Font cssVariable="--font-inter" preload />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
 		<!-- Zet de reveal-animaties alleen aan als JS draait. -->
@@ -31,10 +31,13 @@ const { title, description } = Astro.props;
 	<body>
 		<a class="skip-link" href="#inhoud">Naar de inhoud</a>
 		<Header />
-		<main id="inhoud">
-			<slot />
-		</main>
-		<Contact />
+		<!-- De hele pagina; schuift als kaart opzij zodra het menu opengaat. -->
+		<div class="page">
+			<main id="inhoud">
+				<slot />
+			</main>
+			<Contact />
+		</div>
 		<MobileCta />
 	</body>
 </html>

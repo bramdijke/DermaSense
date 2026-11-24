@@ -1,5 +1,5 @@
 // DermaSense brand styles, v0.1
-// Fonts: https://fonts.google.com/specimen/Fraunces and /Nunito+Sans
+// Fonts: https://fonts.google.com/specimen/Belleza and /Inter
 //
 // Sass-variabelen. Deze partial geeft zelf geen CSS-uitvoer, dus je kunt hem
 // overal veilig gebruiken met: @use "../styles/variables" as *;
@@ -37,9 +37,10 @@ $ds-ink: #1D2A1B;
 // metriek-gecorrigeerde fallbacks.
 // Koppen en tekst: één moderne grotesk. Accent: Fraunces cursief, voor
 // enkele woorden in een kop (in de data gemarkeerd met *sterretjes*).
-$ds-font-heading: var(--font-instrument-sans), system-ui, sans-serif;
-$ds-font-body: var(--font-instrument-sans), system-ui, sans-serif;
-$ds-font-accent: var(--font-fraunces), Georgia, serif;
+$ds-font-heading: var(--font-belleza), system-ui, sans-serif;
+$ds-font-body: var(--font-inter), system-ui, sans-serif;
+// Accentwoorden blijven in Belleza: geen fontwissel midden in een zin.
+$ds-font-accent: $ds-font-heading;
 
 // Shapes
 $ds-radius-sm: 6px;

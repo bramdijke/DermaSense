@@ -80,10 +80,13 @@ $wave-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 // Cursief serif-accent binnen een grotesk kop.
 @mixin accent {
   font-family: $ds-font-accent;
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;
-  letter-spacing: -0.02em;
-  font-variation-settings: "SOFT" 60, "opsz" 144;
+}
+
+// Bladvorm voor foto's en zwevende blaadjes: rond rechtsboven en linksonder.
+@mixin leaf($r: 70%) {
+  border-radius: 0 $r 0 $r;
 }
 
 @mixin visually-hidden {

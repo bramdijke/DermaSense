@@ -1,15 +1,13 @@
 ---
 import { intro } from '../data/site';
-import { words as toWords } from '../utils/accent';
+import { plain } from '../utils/accent';
 
-const words = toWords(intro.statement);
+const words = plain(intro.statement).split(' ');
 ---
 
 <section class="intro" id="werkwijze" aria-label="Mijn werkwijze">
 	<div class="container intro__inner">
 		<div class="intro__side">
-			<p class="label intro__label">Met gevoel voor de huid</p>
-
 			<!-- Eén doorlopende lijn tekent een hand terwijl je scrollt; het oranje
 			     bloemblaadje uit het logo dwarrelt op de vingertoppen. Decoratief. -->
 			<svg class="intro__hand" viewBox="0 -24 200 284" aria-hidden="true" focusable="false" data-reveal>
@@ -29,7 +27,7 @@ const words = toWords(intro.statement);
 				{
 					words.map((word) => (
 						<span class="intro__word">
-							{word.map((p) => (p.accent ? <em class="accent">{p.text}</em> : p.text))}{' '}
+							{word}{' '}
 						</span>
 					))
 				}
@@ -121,10 +119,11 @@ const words = toWords(intro.statement);
 	.intro__emphasis {
 		margin-top: clamp(1.75rem, 3vw, 2.75rem);
 		max-width: 30ch;
-		@include accent;
+		font-family: $ds-font-body;
+		font-weight: 500;
 		font-size: clamp(1.375rem, 1.1rem + 1.1vw, 2.125rem);
 		line-height: 1.25;
-		color: $ds-orange-text;
+		color: $ds-primary;
 	}
 
 	@include motion {

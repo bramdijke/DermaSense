@@ -8,24 +8,19 @@ export default defineConfig({
 	fonts: [
 		{
 			provider: fontProviders.google(),
-			name: 'Fraunces',
-			cssVariable: '--font-fraunces',
-			weights: ['300 600'],
-			// Recht voor het etiket, cursief voor de accentwoorden.
-			styles: ['normal', 'italic'],
+			// Hoofdfont voor koppen en grote statements. Heeft maar één gewicht.
+			name: 'Belleza',
+			cssVariable: '--font-belleza',
+			weights: ['400'],
+			styles: ['normal'],
 			subsets: ['latin'],
-			fallbacks: ['Georgia', 'serif'],
-			options: {
-				experimental: {
-					variableAxis: { opsz: [[9, 144]], SOFT: [[0, 100]] },
-				},
-			},
+			fallbacks: ['system-ui', 'sans-serif'],
 		},
 		{
 			provider: fontProviders.google(),
-			// Moderne grotesk voor koppen en tekst; Fraunces cursief is het accent.
-			name: 'Instrument Sans',
-			cssVariable: '--font-instrument-sans',
+			// Subfont voor lopende tekst, knoppen en navigatie.
+			name: 'Inter',
+			cssVariable: '--font-inter',
 			weights: ['400 700'],
 			styles: ['normal'],
 			subsets: ['latin'],
