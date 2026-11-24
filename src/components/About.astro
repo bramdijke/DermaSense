@@ -1,32 +1,32 @@
 ---
 import { Image } from 'astro:assets';
+import Accent from './Accent.astro';
 import portrait from '../assets/marleen.jpg';
 import { about } from '../data/site';
 ---
 
+<!-- Split-screen: links een rustig vlak met tekst, rechts de foto tot aan de rand. -->
 <section class="about" id="over-mij" aria-labelledby="over-mij-titel">
-	<div class="container about__inner">
-		<figure class="about__figure">
-			<div class="about__frame">
-				<!-- PLACEHOLDER: foto van Evgeny Bauder via Unsplash (https://unsplash.com/photos/POtlM7Oa0mE) -->
-				<Image
-					src={portrait}
-					alt="Portret van Marleen Hempel"
-					widths={[480, 720, 960]}
-					sizes="(min-width: 1040px) 34vw, (min-width: 760px) 50vw, 100vw"
-				/>
-			</div>
-			<figcaption>Marleen Hempel, schoonheidsspecialist en huidcoach</figcaption>
-		</figure>
-
+	<div class="about__panel">
 		<div class="about__text">
 			<p class="label">Over mij</p>
-			<h2 id="over-mij-titel">“{about.quote}”</h2>
+			<h2 id="over-mij-titel">“<Accent text={about.quoteAccent} />”</h2>
 			<p class="about__body" data-reveal>{about.intro}</p>
 			<p class="about__body" data-reveal style="--i: 1">{about.pullQuote}</p>
 			<a href="/over-mij" class="about__link" data-reveal style="--i: 2">Lees mijn verhaal</a>
 		</div>
 	</div>
+
+	<figure class="about__figure">
+		<!-- PLACEHOLDER: foto van Evgeny Bauder via Unsplash (https://unsplash.com/photos/POtlM7Oa0mE) -->
+		<Image
+			src={portrait}
+			alt="Portret van Marleen Hempel"
+			widths={[480, 720, 960, 1280]}
+			sizes="(min-width: 1040px) 50vw, 100vw"
+		/>
+		<figcaption>Marleen Hempel, schoonheidsspecialist en huidcoach</figcaption>
+	</figure>
 </section>
 
 <style lang="scss">
@@ -34,79 +34,54 @@ import { about } from '../data/site';
 	@use '../styles/mixins' as *;
 
 	.about {
-		padding-block: var(--section);
-		background: $ds-peach-soft;
-	}
-
-	.about__inner {
 		display: grid;
-		gap: 3.5rem;
+		background: $ds-mist;
 
-		@include md {
-			grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-			gap: clamp(3rem, 7vw, 8rem);
-			align-items: center;
+		@include lg {
+			grid-template-columns: 1fr 1fr;
+			min-height: min(100svh, 56rem);
 		}
 	}
 
-	.about__figure figcaption {
-		margin-top: 1rem;
-		font-size: 0.875rem;
-		color: $ds-text-muted;
-	}
-
-	.about__frame {
-		overflow: hidden;
-		aspect-ratio: 4 / 5;
-		@include petal($flip: true);
-
-		:global(img) {
-			width: 100%;
-			height: 100%;
-			object-fit: cover;
-			object-position: 50% 30%;
-		}
-	}
-
-	// Het portret beweegt iets trager dan de pagina.
-	@include motion {
-		@supports (animation-timeline: view()) {
-			.about__frame :global(img) {
-				scale: 1.12;
-				animation: parallax linear both;
-				animation-timeline: view();
-			}
-		}
-	}
-
-	@keyframes parallax {
-		from { translate: 0 -5%; }
-		to { translate: 0 5%; }
+	.about__panel {
+		display: grid;
+		place-items: center;
+		padding: var(--section) var(--gutter);
 	}
 
 	.about__text {
 		display: grid;
-		justify-items: start;
+		justify-items: center;
 		gap: 1.5rem;
-		max-width: 36rem;
+		max-width: 30rem;
+		text-align: center;
 
 		h2 {
 			@include section-title;
-			font-style: italic;
+			font-size: clamp(2rem, 1.3rem + 2.6vw, 3.5rem);
 		}
+
+		// Label op het neutrale vlak: donkerder oranje voor voldoende contrast.
+		:global(.label) {
+			color: $ds-orange-text-strong;
+		}
+	}
+
+	.about__body {
+		color: $ds-text-muted;
 	}
 
 	.about__link {
 		margin-top: 0.5rem;
 		padding-block: 0.3rem;
 		color: $ds-text;
-		font-weight: 700;
+		font-weight: 600;
 		text-decoration: none;
 		background: linear-gradient($ds-blossom-orange, $ds-blossom-orange) 0 100% / 100% 2px no-repeat;
 		transition: background-size 0.5s $ease-out;
 
 		&::after {
-			content: ' →';
+			content: ' →' / '';
 		}
 
 		@include hover {
@@ -114,5 +89,54 @@ import { about } from '../data/site';
 				background-size: 30% 2px;
 			}
 		}
+	}
+
+	// Mobiel eerst de foto, desktop rechts tot aan de rand.
+	.about__figure {
+		position: relative;
+		order: -1;
+		overflow: hidden;
+		aspect-ratio: 4 / 5;
+		max-height: 80svh;
+
+		@include lg {
+			order: 0;
+			aspect-ratio: auto;
+			max-height: none;
+		}
+
+		:global(img) {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			object-position: 50% 30%;
+		}
+
+		figcaption {
+			position: absolute;
+			left: 1rem;
+			bottom: 1rem;
+			padding: 0.4rem 0.85rem;
+			border-radius: $ds-radius-pill;
+			background: rgba($ds-ink, 0.72);
+			color: $ds-surface;
+			font-size: 0.8125rem;
+		}
+	}
+
+	// Het portret beweegt iets trager dan de pagina.
+	@include motion {
+		@supports (animation-timeline: view()) {
+			.about__figure :global(img) {
+				scale: 1.1;
+				animation: parallax linear both;
+				animation-timeline: view();
+			}
+		}
+	}
+
+	@keyframes parallax {
+		from { translate: 0 -4%; }
+		to { translate: 0 4%; }
 	}
 </style>

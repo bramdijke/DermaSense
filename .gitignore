@@ -22,3 +22,10 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# agent skills (installed locally; restore from skills-lock.json)
+.agents/
+.claude/skills/
+
+# local Claude Code settings
+.claude/settings.local.json

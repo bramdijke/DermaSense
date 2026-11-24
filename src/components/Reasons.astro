@@ -1,4 +1,5 @@
 ---
+import Accent from './Accent.astro';
 import { reasons } from '../data/site';
 ---
 
@@ -6,7 +7,7 @@ import { reasons } from '../data/site';
 	<div class="container">
 		<div class="reasons__head">
 			<p class="label">Huidgezondheid</p>
-			<h2 id="reasons-titel">{reasons.title}</h2>
+			<h2 id="reasons-titel"><Accent text={reasons.title} /></h2>
 			<p class="reasons__lead">{reasons.lead}</p>
 		</div>
 
@@ -61,8 +62,8 @@ import { reasons } from '../data/site';
 		gap: 2.5rem;
 
 		@include md {
-			grid-template-columns: repeat(3, 1fr);
-			gap: clamp(1.5rem, 3vw, 3rem);
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 0;
 		}
 	}
 
@@ -71,10 +72,16 @@ import { reasons } from '../data/site';
 		align-content: start;
 		gap: 1.25rem;
 
-		// Trap-effect: elke reden staat iets lager dan de vorige.
+		// Naast elkaar, gescheiden door een dunne verticale lijn.
 		@include md {
-			&:nth-child(2) { margin-top: 3.5rem; }
-			&:nth-child(3) { margin-top: 7rem; }
+			padding-inline: clamp(1.5rem, 3vw, 3rem);
+
+			&:first-child { padding-left: 0; }
+			&:last-child { padding-right: 0; }
+
+			& + & {
+				border-left: 1px solid rgba($ds-text, 0.12);
+			}
 		}
 
 		p {
@@ -92,8 +99,7 @@ import { reasons } from '../data/site';
 		height: 4.5rem;
 		background: $ds-sage-soft;
 		color: $ds-primary;
-		font-family: $ds-font-heading;
-		font-style: italic;
+		@include accent;
 		font-size: 2rem;
 		@include petal;
 

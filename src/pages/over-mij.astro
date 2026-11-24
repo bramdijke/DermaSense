@@ -162,8 +162,7 @@ const lead = rest.join('. ');
 		border-left: 3px solid $ds-blossom-orange;
 
 		p {
-			font-family: $ds-font-heading;
-			font-style: italic;
+			@include accent;
 			font-size: clamp(1.625rem, 1.3rem + 1.4vw, 2.5rem);
 			line-height: 1.2;
 			letter-spacing: -0.015em;
@@ -181,8 +180,7 @@ const lead = rest.join('. ');
 	}
 
 	.story__sign {
-		font-family: $ds-font-heading;
-		font-style: italic;
+		@include accent;
 		font-size: 2rem;
 		color: $ds-orange-text;
 	}

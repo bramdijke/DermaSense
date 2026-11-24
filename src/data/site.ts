@@ -20,14 +20,24 @@ export const hero = {
   intro: 'Bionome huidverzorging volledig op maat in een rustige salon.',
 };
 
+// Korte kenmerken voor de rij met iconen onder de hero.
+export const highlights = [
+  'Sinds 1997 in Oud-Beijerland',
+  'Uitsluitend met de hand',
+  'Zonder apparaten of naalden',
+  'Dr. Baumann sinds 2004',
+  'Vrij van parfum en conserveerstoffen',
+  'Vegan en PETA gecertificeerd',
+];
+
 export const intro = {
   statement:
-    'Ik werk bewust, uitsluitend met mijn handen, zonder apparaten en zonder naalden en agressieve peelings.',
+    'Ik werk bewust, uitsluitend *met mijn handen*, zonder apparaten en zonder naalden en agressieve peelings.',
   emphasis: 'Een apparaat kan niet voelen, dat maakt het merkbare verschil.',
 };
 
 export const reasons = {
-  title: 'Een gezonde huid is een mooie huid en cruciaal voor je algehele gezondheid',
+  title: 'Een gezonde huid is een *mooie huid* en cruciaal voor je algehele gezondheid',
   lead: 'Het verzorgen, beschermen en gezond houden van de huid is van groot belang, omdat:',
   items: [
     'De huid een essentieel onderdeel is van ons immuunsysteem.',
@@ -73,7 +83,8 @@ export const treatments: Treatment[] = [
 
 export const brand = {
   name: 'Dr. Baumann',
-  tagline: 'Gezonde huidverzorging op wetenschappelijke basis',
+  tagline: 'Gezonde huidverzorging op *wetenschappelijke basis*',
+  since: 2004,
   body:
     'Bionome huidverzorging die volledig in harmonie is met de natuurlijke bouw en stofwisseling van de menselijke huid, het milieu en dierenwelzijn.',
   skinIdent: [
@@ -83,6 +94,16 @@ export const brand = {
     'Vrij van minerale olie',
     'Vegan en PETA gecertificeerd',
     'Gegarandeerd vrij van microplastics',
+  ],
+  // Dezelfde claims als hierboven, als etiket: stof en status.
+  label: [
+    { name: 'Ingrediënten', value: 'huididentiek' },
+    { name: 'Parfum', value: 'vrij' },
+    { name: 'Conserveerstoffen, ook natuurlijke', value: 'vrij' },
+    { name: 'Bekende cosmetische allergenen', value: 'vrij' },
+    { name: 'Minerale olie', value: 'vrij' },
+    { name: 'Microplastics', value: 'gegarandeerd vrij' },
+    { name: 'Vegan en PETA', value: 'gecertificeerd' },
   ],
   science:
     'Dr. Baumann producten bevatten alleen stoffen waarvan wetenschappelijk is aangetoond dat ze een voordeel hebben voor de huid en waarvan de werking ook duidelijk is gedocumenteerd.',
@@ -130,6 +151,7 @@ export const about = {
   intro:
     'Aangenaam kennis te maken. Mijn naam is Marleen Hempel en ik heb sinds 1997 een salon voor huidverzorging in Oud-Beijerland.',
   quote: 'Een gezonde huid is een mooie, stralende huid.',
+  quoteAccent: 'Een gezonde huid is een *mooie, stralende* huid.',
   facts: [
     { value: '1997', label: 'eigen salon in Oud-Beijerland' },
     { value: '2004', label: 'werk ik met Dr. Baumann' },

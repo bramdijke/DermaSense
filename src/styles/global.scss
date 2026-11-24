@@ -23,6 +23,8 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
   -webkit-text-size-adjust: 100%;
+  // Geen vertraging van 300ms bij tikken.
+  touch-action: manipulation;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -39,6 +41,21 @@ body {
   letter-spacing: -0.005em;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+// Papierkorrel over de hele site: geeft het scherm iets tastbaars, met de hand gemaakt.
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .18 0 0 0 0 .23 0 0 0 0 .17 0 0 0 1.4 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media print, (forced-colors: active) {
+  body::after { display: none; }
 }
 
 h1, h2, h3, p, ul, ol, dl, dd, blockquote, figure {
@@ -75,6 +92,12 @@ a {
   @include label;
 }
 
+// Accentwoorden (*zo* in de data): cursieve Fraunces in een grotesk kop.
+.accent,
+:is(h1, h2, h3) em {
+  @include accent;
+}
+
 .skip-link {
   position: absolute;
   top: 0.75rem;
@@ -99,13 +122,14 @@ a {
   border-radius: $ds-radius-pill;
   background: $ds-primary;
   color: $ds-surface;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
   transition: background-color 0.25s $ease-out;
 
   &::after {
-    content: "→";
+    // Lege alt-tekst: schermlezers lezen het pijltje niet voor.
+    content: "→" / "";
     transition: transform 0.4s $ease-out;
   }
 

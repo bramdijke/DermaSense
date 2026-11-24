@@ -3,8 +3,8 @@ import { Image } from 'astro:assets';
 import heroImage from '../assets/hero.jpg';
 import { contact, hero } from '../data/site';
 
-// Twee regels: de tweede cursief en in het oranje. Elk woord krijgt een
-// eigen masker voor de binnenkomst-animatie.
+// Twee regels: de eerste in de grotesk, de tweede cursief en in het oranje.
+// Elk woord krijgt een eigen masker voor de binnenkomst-animatie.
 const lines = hero.title.map((text, i) => ({ words: text.split(' '), accent: i === 1 }));
 let n = 0;
 ---
@@ -15,7 +15,7 @@ let n = 0;
 	<h1 class="hero__title">
 		{
 			lines.map((line) => (
-				<span class:list={['hero__line', { 'hero__line--accent': line.accent }]}>
+				<span class:list={['hero__line', { 'hero__line--accent accent': line.accent }]}>
 					{line.words.map((word) => (
 						<span class="hero__word">
 							<span style={`--w: ${n++}`}>{word}</span>
@@ -40,6 +40,14 @@ let n = 0;
 				/>
 			</div>
 		</div>
+
+		<!-- Ronde donkere knop op de rand van de foto. -->
+		<a href="#werkwijze" class="hero__down">
+			<span class="visually-hidden">Naar de inhoud</span>
+			<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+				<path d="M12 4v15M6 13l6 6 6-6"></path>
+			</svg>
+		</a>
 	</div>
 
 	<div class="hero__aside">
@@ -65,14 +73,14 @@ let n = 0;
 		padding: 1.5rem var(--gutter) clamp(4rem, 8vw, 7rem);
 
 		@include lg {
-			// Links lijnt alles uit met de container, rechts loopt de foto de pagina uit.
+			// Tekst links, het bloemblad rechts; beide binnen de container.
 			grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
 			grid-template-rows: auto auto auto;
 			align-content: center;
 			column-gap: clamp(3rem, 5vw, 6rem);
 			row-gap: clamp(1.75rem, 3vw, 2.75rem);
 			min-height: calc(100svh - 4.75rem);
-			padding: 2rem 0 clamp(4rem, 7vw, 7rem) max(var(--gutter), calc((100vw - #{$container}) / 2));
+			padding: 2rem max(var(--gutter), calc((100vw - #{$container}) / 2)) clamp(4rem, 7vw, 7rem);
 		}
 	}
 
@@ -84,11 +92,13 @@ let n = 0;
 	}
 
 	.hero__title {
+		position: relative;
+		z-index: 1;
 		font-family: $ds-font-heading;
 		font-weight: 400;
-		font-size: clamp(2.75rem, 1rem + 5.2vw, 6.5rem);
-		line-height: 0.98;
-		letter-spacing: -0.035em;
+		font-size: clamp(2.75rem, 1rem + 4.8vw, 6rem);
+		line-height: 1;
+		letter-spacing: -0.045em;
 		color: $ds-text;
 		overflow-wrap: break-word;
 
@@ -102,9 +112,10 @@ let n = 0;
 		display: block;
 	}
 
+	// Cursieve Fraunces oogt kleiner dan de grotesk; iets groter en ingesprongen.
 	.hero__line--accent {
-		font-style: italic;
 		color: $ds-orange-text;
+		font-size: 1.08em;
 		padding-left: clamp(0rem, 4vw, 4rem);
 	}
 
@@ -114,8 +125,8 @@ let n = 0;
 		overflow: hidden;
 		vertical-align: top;
 		// Ruimte voor uitlopers (j, g) en de cursieve schuinte.
-		padding: 0 0.06em 0.12em 0;
-		margin: 0 0.12em -0.12em 0;
+		padding: 0 0.08em 0.14em 0;
+		margin: 0 0.14em -0.14em 0;
 
 		> span {
 			display: inline-block;
@@ -123,33 +134,52 @@ let n = 0;
 	}
 
 	.hero__visual {
+		position: relative;
 		order: -1;
+		// Ruimte voor de schuine stand en het blaadje ernaast.
+		padding: 0.5rem 1rem 1.5rem 0.5rem;
 
 		@include lg {
 			order: 0;
 			grid-column: 2;
 			grid-row: 1 / -1;
+			align-self: center;
+			padding: 1rem 2rem 2.5rem 1rem;
+		}
+
+		// Klein oranje blaadje uit het logo, losgewaaid naast de foto.
+		&::after {
+			content: '';
+			position: absolute;
+			right: 0;
+			bottom: 0;
+			width: clamp(1.75rem, 1.2rem + 1.5vw, 2.75rem);
+			aspect-ratio: 1;
+			background: $ds-blossom-orange;
+			border-radius: 0 50%;
+			rotate: 18deg;
+			pointer-events: none;
 		}
 	}
 
+	// De hele foto als één bloemblad uit het logo: ronde hoeken linksboven en
+	// rechtsonder, spitse hoeken rechtsboven en linksonder. Licht schuin gezet.
 	.hero__media {
 		overflow: hidden;
 		aspect-ratio: 4 / 5;
 		max-height: 62svh;
 		width: 100%;
-		@include petal;
+		border-radius: 50% 1.25rem 50% 1.25rem / 40% 1.25rem 40% 1.25rem;
+		rotate: -3deg;
 
 		@include md {
-			aspect-ratio: 16 / 11;
+			aspect-ratio: 5 / 4;
 		}
 
 		@include lg {
-			aspect-ratio: auto;
-			max-height: none;
-			height: 100%;
-			min-height: 34rem;
-			// Alleen links het bloemblad; rechts loopt de foto de pagina uit.
-			border-radius: 48% 0 0 12px / 36% 0 0 12px;
+			aspect-ratio: 4 / 5;
+			max-height: min(72svh, 44rem);
+			margin-inline: auto;
 		}
 	}
 
@@ -162,10 +192,56 @@ let n = 0;
 			object-fit: cover;
 			// Gezicht in beeld; het merklogo op de hoofdband valt buiten de uitsnede.
 			object-position: 72% 40%;
+			// Tegen de schuine stand in, zodat de foto zelf recht blijft.
+			rotate: 3deg;
+			scale: 1.08;
+		}
+	}
+
+	// Ronde donkere knop, half over de onderrand van de foto.
+	.hero__down {
+		position: absolute;
+		right: 1rem;
+		bottom: 1rem;
+		display: grid;
+		place-items: center;
+		width: 3.75rem;
+		height: 3.75rem;
+		border-radius: 50%;
+		background: $ds-ink;
+		color: $ds-surface;
+		transition: transform 0.4s $ease-out, background-color 0.25s $ease-out;
+
+		@include lg {
+			right: auto;
+			left: 0;
+			bottom: 14%;
+			width: 4.5rem;
+			height: 4.5rem;
+			translate: -35% 0;
+		}
+
+		svg {
+			width: 1.4rem;
+			height: 1.4rem;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 1.5;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+		}
+
+		@include hover {
+			&:hover {
+				background: $ds-primary;
+				transform: translateY(3px);
+			}
 		}
 	}
 
 	.hero__aside {
+		position: relative;
+		z-index: 1;
 		display: grid;
 		gap: 1.75rem;
 		max-width: 30rem;
@@ -192,7 +268,7 @@ let n = 0;
 	.hero__link {
 		padding-block: 0.3rem;
 		color: $ds-text;
-		font-weight: 700;
+		font-weight: 600;
 		text-decoration: none;
 		background: linear-gradient($ds-blossom-orange, $ds-blossom-orange) 0 100% / 100% 2px no-repeat;
 		transition: background-size 0.5s $ease-out;
@@ -206,7 +282,7 @@ let n = 0;
 
 	.hero__note {
 		color: $ds-text-muted;
-		font-size: 0.9375rem;
+		font-size: 0.875rem;
 	}
 
 	@include motion {
@@ -215,8 +291,9 @@ let n = 0;
 			animation-delay: calc(0.15s + var(--w) * 0.06s);
 		}
 
+		// Alleen transform en opacity: goedkoop voor de compositor.
 		.hero__media {
-			animation: open 1.6s $ease-in-out both;
+			animation: open 1.4s $ease-out both;
 		}
 
 		.hero__zoom :global(img) {
@@ -224,7 +301,8 @@ let n = 0;
 		}
 
 		.hero__meta,
-		.hero__aside {
+		.hero__aside,
+		.hero__down {
 			animation: fade 1.2s 0.8s $ease-out both;
 		}
 
@@ -246,10 +324,8 @@ let n = 0;
 
 	@keyframes open {
 		from {
-			clip-path: inset(100% 0 0 0);
-		}
-		to {
-			clip-path: inset(0 0 0 0);
+			opacity: 0;
+			transform: translateY(6%);
 		}
 	}
 

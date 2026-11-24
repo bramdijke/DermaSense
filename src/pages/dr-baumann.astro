@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
+import SkinIdentLabel from '../components/SkinIdentLabel.astro';
 import { allergy, bionome, brand, preservatives } from '../data/site';
 
 const toc = [
@@ -23,16 +24,9 @@ const toc = [
 				<p>{brand.science}</p>
 			</div>
 
-			<ol class="skinident__list">
-				{
-					brand.skinIdent.map((item, i) => (
-						<li data-reveal style={`--i: ${i % 2}`}>
-							<span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-							{item}
-						</li>
-					))
-				}
-			</ol>
+			<div class="skinident__label">
+				<SkinIdentLabel />
+			</div>
 		</div>
 	</section>
 
@@ -83,10 +77,10 @@ const toc = [
 	@use '../styles/variables' as *;
 	@use '../styles/mixins' as *;
 
-	// SkinIdent: groen blok met de zes kenmerken.
+	// SkinIdent: donkere band met het etiket.
 	.skinident {
 		padding-block: var(--section);
-		background: $ds-primary;
+		background: $ds-ink;
 		color: $ds-surface;
 		border-radius: clamp(2rem, 6vw, 5rem) clamp(2rem, 6vw, 5rem) 0 0;
 	}
@@ -127,44 +121,10 @@ const toc = [
 		}
 	}
 
-	.skinident__list {
-		list-style: none;
-		padding: 0;
-		margin: 0;
+	.skinident__label {
 		display: grid;
-		gap: 1px;
-		background: rgba($ds-surface, 0.2);
-		border: 1px solid rgba($ds-surface, 0.2);
-		border-radius: $ds-radius-lg;
-		overflow: hidden;
-
-		@include md {
-			grid-template-columns: repeat(2, 1fr);
-		}
-
-		li {
-			display: grid;
-			align-content: space-between;
-			gap: 1.25rem;
-			padding: 1.5rem;
-
-			@include md {
-				gap: 2.5rem;
-				min-height: 11rem;
-				padding: 1.75rem;
-			}
-
-			background: $ds-primary;
-			font-family: $ds-font-heading;
-			font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
-			line-height: 1.2;
-
-			span {
-				font-style: italic;
-				font-size: 1rem;
-				color: $ds-peach;
-			}
-		}
+		justify-items: center;
+		padding-block: 1rem;
 	}
 
 	// Verdieping: rustige leeskolom met inhoudsopgave ernaast.
@@ -239,7 +199,7 @@ const toc = [
 	}
 
 	.read__lead {
-		font-family: $ds-font-heading;
+		@include accent;
 		font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
 		line-height: 1.3;
 		color: $ds-orange-text;
@@ -278,8 +238,7 @@ const toc = [
 		height: 3.25rem;
 		background: $ds-peach-soft;
 		color: $ds-orange-text;
-		font-family: $ds-font-heading;
-		font-style: italic;
+		@include accent;
 		font-size: 1.5rem;
 		@include petal;
 	}

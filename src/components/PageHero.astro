@@ -1,5 +1,8 @@
 ---
 // Kop voor de subpagina's: groot typografisch, zonder foto.
+// De titel mag *accentwoorden* bevatten.
+import { words as toWords } from '../utils/accent';
+
 interface Props {
   label: string;
   title: string;
@@ -7,7 +10,7 @@ interface Props {
 }
 
 const { label, title, lead } = Astro.props;
-const words = title.split(' ');
+const words = toWords(title);
 ---
 
 <section class="page-hero" id="top">
@@ -17,7 +20,9 @@ const words = title.split(' ');
 			{
 				words.map((word, i) => (
 					<span class="page-hero__word">
-						<span style={`--w: ${i}`}>{word}</span>
+						<span style={`--w: ${i}`}>
+							{word.map((p) => (p.accent ? <em class="accent">{p.text}</em> : p.text))}
+						</span>
 					</span>
 				))
 			}
@@ -45,7 +50,7 @@ const words = title.split(' ');
 		font-weight: 400;
 		font-size: clamp(2.75rem, 1rem + 5.6vw, 7rem);
 		line-height: 0.98;
-		letter-spacing: -0.035em;
+		letter-spacing: -0.045em;
 		overflow-wrap: break-word;
 	}
 
@@ -53,8 +58,8 @@ const words = title.split(' ');
 		display: inline-block;
 		overflow: hidden;
 		vertical-align: top;
-		padding: 0 0.06em 0.12em 0;
-		margin: 0 0.12em -0.12em 0;
+		padding: 0 0.08em 0.14em 0;
+		margin: 0 0.14em -0.14em 0;
 
 		> span {
 			display: inline-block;

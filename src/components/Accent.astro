@@ -1,0 +1,12 @@
+---
+// Zet een tekst met *accentwoorden* om naar gewone tekst plus <em class="accent">.
+import { parts } from '../utils/accent';
+
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+---
+
+{parts(text).map((p) => (p.accent ? <em class="accent">{p.text}</em> : p.text))}

@@ -1,5 +1,5 @@
 // DermaSense brand styles, v0.1
-// Fonts: https://fonts.google.com/specimen/Zilla+Slab and /Nunito+Sans
+// Fonts: https://fonts.google.com/specimen/Fraunces and /Nunito+Sans
 //
 // Sass-variabelen. Deze partial geeft zelf geen CSS-uitvoer, dus je kunt hem
 // overal veilig gebruiken met: @use "../styles/variables" as *;
@@ -14,6 +14,9 @@ $ds-sage: #A9C991;
 $ds-primary: #3F7F2D;
 $ds-primary-hover: #386F28;
 $ds-orange-text: #A85C0A;
+// Donkerder varianten voor tekst op de zachte perzik/salie-vlakken (WCAG AA).
+$ds-orange-text-strong: #94520A; // 5.0:1 op peach-soft
+$ds-primary-strong: #33692A;     // 5.7:1 op sage-soft
 $ds-error: #B3412E;
 
 // Surfaces and text
@@ -21,13 +24,22 @@ $ds-background: #FCF9F4;
 $ds-surface: #FFFFFF;
 $ds-sage-soft: #E8F1E2;
 $ds-peach-soft: #FBE7CC;
+$ds-peach-tint: #FEF5EA; // lichtste perzik, houdt primary/orange-text boven 4.5:1
 $ds-text: #2E3B2B;
 $ds-text-muted: #5E6A5A;
 $ds-border: #E4E6DC;
+// Rustig, neutraal vlak (split-screen) en diepe groen-zwarte band (ingrediënten).
+$ds-mist: #F1F0EB;
+$ds-ink: #1D2A1B;
 
 // Typography
-$ds-font-heading: "Zilla Slab", Georgia, serif;
-$ds-font-body: "Nunito Sans", system-ui, sans-serif;
+// Fonts komen uit de Astro Fonts API (astro.config.mjs), inclusief
+// metriek-gecorrigeerde fallbacks.
+// Koppen en tekst: één moderne grotesk. Accent: Fraunces cursief, voor
+// enkele woorden in een kop (in de data gemarkeerd met *sterretjes*).
+$ds-font-heading: var(--font-instrument-sans), system-ui, sans-serif;
+$ds-font-body: var(--font-instrument-sans), system-ui, sans-serif;
+$ds-font-accent: var(--font-fraunces), Georgia, serif;
 
 // Shapes
 $ds-radius-sm: 6px;
@@ -46,16 +58,22 @@ $ds-tokens: (
   "primary": $ds-primary,
   "primary-hover": $ds-primary-hover,
   "orange-text": $ds-orange-text,
+  "orange-text-strong": $ds-orange-text-strong,
+  "primary-strong": $ds-primary-strong,
   "error": $ds-error,
   "background": $ds-background,
   "surface": $ds-surface,
   "sage-soft": $ds-sage-soft,
   "peach-soft": $ds-peach-soft,
+  "peach-tint": $ds-peach-tint,
   "text": $ds-text,
   "text-muted": $ds-text-muted,
   "border": $ds-border,
+  "mist": $ds-mist,
+  "ink": $ds-ink,
   "font-heading": $ds-font-heading,
   "font-body": $ds-font-body,
+  "font-accent": $ds-font-accent,
   "radius-sm": $ds-radius-sm,
   "radius-md": $ds-radius-md,
   "radius-lg": $ds-radius-lg,

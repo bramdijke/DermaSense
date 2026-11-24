@@ -21,12 +21,38 @@ $ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
   }
 }
 
+// Golvende bovenrand in de kleur van de sectie zelf: een zachte overgang
+// in plaats van een harde kleurwissel. $flip spiegelt de golf.
+$wave-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3Cpath d='M0 80V52C180 14 380 2 620 30S1060 74 1250 38c90-17 150-20 190-16V80Z'/%3E%3C/svg%3E");
+
+@mixin organic-edge($color, $flip: false) {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% - 1px);
+    height: clamp(1.5rem, 1rem + 3vw, 4rem);
+    background: $color;
+    -webkit-mask: $wave-mask center bottom / 100% 100% no-repeat;
+    mask: $wave-mask center bottom / 100% 100% no-repeat;
+    pointer-events: none;
+
+    @if $flip {
+      transform: scaleX(-1);
+    }
+  }
+}
+
 @mixin section-title {
   font-family: $ds-font-heading;
   font-weight: 400;
   font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4.25rem);
-  line-height: 1;
-  letter-spacing: -0.025em;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
   color: $ds-text;
 }
 
@@ -49,6 +75,15 @@ $ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
     background: $ds-blossom-orange;
     @include petal;
   }
+}
+
+// Cursief serif-accent binnen een grotesk kop.
+@mixin accent {
+  font-family: $ds-font-accent;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  font-variation-settings: "SOFT" 60, "opsz" 144;
 }
 
 @mixin visually-hidden {

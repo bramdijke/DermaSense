@@ -1,0 +1,120 @@
+---
+// De kenmerken van Dr. Baumann als apothekersetiket: stof links, status rechts.
+// De wetenschappelijke onderbouwing staat al naast het etiket, dus niet nog eens erop.
+import { brand } from '../data/site';
+---
+
+<figure class="etiket" data-reveal>
+	<div class="etiket__head">
+		<p class="etiket__maker" translate="no">Dr. Baumann</p>
+		<h3 class="etiket__title" translate="no">SkinIdent</h3>
+		<p class="etiket__kind">Bionome huidverzorging</p>
+	</div>
+
+	<dl class="etiket__rows">
+		{
+			brand.label.map((row) => (
+				<div class:list={['etiket__row', { 'etiket__row--free': row.value.includes('vrij') }]}>
+					<dt>{row.name}</dt>
+					<dd>{row.value}</dd>
+				</div>
+			))
+		}
+	</dl>
+</figure>
+
+<style lang="scss">
+	@use '../styles/variables' as *;
+	@use '../styles/mixins' as *;
+
+	// Crème papier met een dubbele kaderlijn, zoals op een potje uit de apotheek.
+	.etiket {
+		position: relative;
+		max-width: 30rem;
+		padding: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+		border-radius: $ds-radius-md;
+		background: $ds-background;
+		color: $ds-text;
+		box-shadow:
+			0 2px 4px rgba(#000, 0.12),
+			0 24px 60px rgba(#000, 0.22);
+		// Los van transform, zodat de reveal-animatie de scheve stand niet overschrijft.
+		rotate: -1.5deg;
+
+		// Binnenste kaderlijn.
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 0.6rem;
+			border: 1.5px solid rgba($ds-text, 0.75);
+			border-radius: calc(#{$ds-radius-md} - 0.3rem);
+			pointer-events: none;
+		}
+	}
+
+	.etiket__head {
+		display: grid;
+		padding-bottom: 0.9rem;
+		// Zware lijn onder de kop, zoals op een ingrediëntenetiket.
+		border-bottom: 7px solid $ds-text;
+	}
+
+	.etiket__maker {
+		@include accent;
+		font-size: 1.0625rem;
+		color: $ds-text-muted;
+	}
+
+	.etiket__title {
+		font-family: $ds-font-accent;
+		font-weight: 560;
+		font-size: clamp(2.75rem, 2rem + 3vw, 3.75rem);
+		line-height: 0.95;
+		letter-spacing: -0.035em;
+		font-variation-settings: 'SOFT' 0, 'opsz' 144;
+	}
+
+	.etiket__kind {
+		margin-top: 0.4rem;
+		font-size: 0.9375rem;
+		font-weight: 600;
+	}
+
+	.etiket__rows {
+		margin: 0;
+	}
+
+	.etiket__row {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-block: 0.6rem;
+		border-bottom: 1px solid rgba($ds-text, 0.22);
+		font-size: 0.9375rem;
+		line-height: 1.35;
+
+		&:last-child {
+			border-bottom: 3px solid $ds-text;
+		}
+
+		dt {
+			min-width: 0;
+		}
+
+		dd {
+			@include accent;
+			flex: none;
+			margin: 0;
+			font-size: 1.0625rem;
+			text-align: right;
+		}
+	}
+
+	// "vrij" in het groen: het belangrijkste wat het etiket zegt.
+	.etiket__row--free dd {
+		color: $ds-primary;
+		font-weight: 500;
+	}
+
+</style>

@@ -1,16 +1,38 @@
 ---
 import { intro } from '../data/site';
+import { words as toWords } from '../utils/accent';
 
-const words = intro.statement.split(' ');
+const words = toWords(intro.statement);
 ---
 
-<section class="intro" aria-label="Mijn werkwijze">
+<section class="intro" id="werkwijze" aria-label="Mijn werkwijze">
 	<div class="container intro__inner">
-		<p class="label intro__label">Met gevoel voor de huid</p>
+		<div class="intro__side">
+			<p class="label intro__label">Met gevoel voor de huid</p>
+
+			<!-- Eén doorlopende lijn tekent een hand terwijl je scrollt; het oranje
+			     bloemblaadje uit het logo dwarrelt op de vingertoppen. Decoratief. -->
+			<svg class="intro__hand" viewBox="0 -24 200 284" aria-hidden="true" focusable="false" data-reveal>
+				<path
+					class="intro__hand-line"
+					pathLength="1"
+					d="M72 256C71 228 68 202 62 184C54 168 38 152 27 136C18 123 24 109 37 113C50 117 62 134 74 146C72 118 66 88 63 64C61 50 81 46 84 60C88 82 93 106 96 124C97 129 101 128 101 123C101 96 101 66 102 40C103 25 124 25 124 41C124 66 122 96 121 122C121 127 125 127 126 122C129 98 134 76 139 60C143 46 162 50 159 65C155 88 150 110 148 130C148 135 152 136 154 131C160 116 167 102 173 92C180 80 195 88 189 101C180 120 174 140 171 158C167 184 158 200 154 218C152 232 151 244 151 256"
+				></path>
+				<path class="intro__hand-crease" pathLength="1" d="M78 154C96 170 98 204 88 228"></path>
+				<path class="intro__hand-petal" pathLength="1" d="M120 12C109 6 105 -8 112 -20C123 -14 127 0 120 12Z"></path>
+			</svg>
+		</div>
+
 		<div>
 			<!-- Woorden kleuren in terwijl je scrollt (alleen in browsers die dat ondersteunen). -->
 			<p class="intro__text">
-				{words.map((w) => <span class="intro__word">{w} </span>)}
+				{
+					words.map((word) => (
+						<span class="intro__word">
+							{word.map((p) => (p.accent ? <em class="accent">{p.text}</em> : p.text))}{' '}
+						</span>
+					))
+				}
 			</p>
 			<p class="intro__emphasis" data-reveal>{intro.emphasis}</p>
 		</div>
@@ -21,8 +43,9 @@ const words = intro.statement.split(' ');
 	@use '../styles/variables' as *;
 	@use '../styles/mixins' as *;
 
+	// Bovenkant korter: de hero heeft zelf al ruimte aan de onderkant.
 	.intro {
-		padding-block: var(--section);
+		padding-block: clamp(1rem, 3vw, 3rem) var(--section);
 	}
 
 	.intro__inner {
@@ -36,17 +59,61 @@ const words = intro.statement.split(' ');
 		}
 	}
 
-	.intro__label {
+	// Mobiel: label links, hand rechts ernaast. Desktop: hand onder het label.
+	.intro__side {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 1.5rem;
+
 		@include lg {
+			flex-direction: column;
+			justify-content: flex-start;
+			gap: 2.5rem;
 			padding-top: 1.1rem;
 		}
+	}
+
+	.intro__hand {
+		flex: none;
+		width: clamp(5.5rem, 4rem + 8vw, 8rem);
+		height: auto;
+		overflow: visible;
+		fill: none;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		// Eigen view-timeline, zodat de lijnen kunnen tekenen terwijl de hand door beeld schuift.
+		view-timeline-name: --hand;
+
+		@include lg {
+			width: min(100%, 12.5rem);
+		}
+
+		path {
+			stroke-dasharray: 1;
+		}
+	}
+
+	.intro__hand-line,
+	.intro__hand-crease {
+		stroke: $ds-primary;
+		stroke-width: 2.25;
+	}
+
+	.intro__hand-crease {
+		stroke-width: 1.5;
+	}
+
+	.intro__hand-petal {
+		stroke: $ds-blossom-orange;
+		stroke-width: 2.25;
 	}
 
 	.intro__text {
 		font-family: $ds-font-heading;
 		font-size: clamp(1.875rem, 1.1rem + 3vw, 3.75rem);
-		line-height: 1.12;
-		letter-spacing: -0.025em;
+		line-height: 1.1;
+		letter-spacing: -0.035em;
 		color: $ds-text;
 		text-wrap: pretty;
 	}
@@ -54,14 +121,19 @@ const words = intro.statement.split(' ');
 	.intro__emphasis {
 		margin-top: clamp(1.75rem, 3vw, 2.75rem);
 		max-width: 30ch;
-		font-family: $ds-font-heading;
-		font-style: italic;
+		@include accent;
 		font-size: clamp(1.375rem, 1.1rem + 1.1vw, 2.125rem);
 		line-height: 1.25;
 		color: $ds-orange-text;
 	}
 
 	@include motion {
+		// Startstand: lijnen nog niet getekend (alleen met JS, anders blijft de hand gewoon zichtbaar).
+		:global(.js) .intro__hand path {
+			stroke-dashoffset: 1;
+		}
+
+		// Scroll-gestuurd: de hand tekent mee met je scrollpositie.
 		@supports (animation-timeline: view()) {
 			.intro__word {
 				opacity: 0.2;
@@ -69,12 +141,57 @@ const words = intro.statement.split(' ');
 				animation-timeline: view();
 				animation-range: cover 15% cover 40%;
 			}
+
+			.intro__hand path {
+				animation: draw linear both;
+				animation-timeline: --hand;
+			}
+
+			// Zelfde specificiteit als '.intro__hand path', anders wint de shorthand daar.
+			.intro__hand .intro__hand-line {
+				animation-range: entry 0% cover 32%;
+			}
+
+			.intro__hand .intro__hand-crease {
+				animation-range: cover 30% cover 38%;
+			}
+
+			.intro__hand .intro__hand-petal {
+				animation-range: cover 36% cover 46%;
+			}
+		}
+
+		// Zonder scroll-timelines: één keer tekenen zodra de hand in beeld komt.
+		@supports not (animation-timeline: view()) {
+			.intro__hand:global(.is-in) {
+				.intro__hand-line {
+					animation: draw 2.4s $ease-in-out 0.2s both;
+				}
+
+				.intro__hand-crease {
+					animation: draw 0.6s $ease-out 2.4s both;
+				}
+
+				.intro__hand-petal {
+					animation: draw 0.7s $ease-out 2.8s both;
+				}
+			}
 		}
 	}
 
 	@keyframes ink {
 		to {
 			opacity: 1;
+		}
+	}
+
+	@keyframes draw {
+		from {
+			stroke-dashoffset: 1;
+		}
+
+		to {
+			stroke-dashoffset: 0;
 		}
 	}
 </style>

@@ -1,4 +1,5 @@
 ---
+import { Font } from 'astro:assets';
 import '../styles/global.scss';
 import Header from '../components/Header.astro';
 import Contact from '../components/Contact.astro';
@@ -18,14 +19,10 @@ const { title, description } = Astro.props;
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content={description} />
 		<meta name="theme-color" content="#FCF9F4" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link
-			rel="stylesheet"
-			href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&family=Zilla+Slab:ital,wght@0,400;0,500;0,600;1,400&display=swap"
-		/>
+		<link rel="icon" type="image/svg+xml" href="/dermasense-logo.svg" />
+		<!-- Zelf gehoste fonts; Instrument Sans en de cursieve Fraunces (accent in de hero) worden voorgeladen. -->
+		<Font cssVariable="--font-fraunces" preload={[{ style: 'italic' }]} />
+		<Font cssVariable="--font-instrument-sans" preload />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
 		<!-- Zet de reveal-animaties alleen aan als JS draait. -->

@@ -46,8 +46,8 @@ const year = new Date().getFullYear();
 		</div>
 
 		<div class="contact__bottom">
-			<img src="/Logo_Derma_sense_def.jpg" alt="DermaSense" width="827" height="157" loading="lazy" />
-			<p>© {year} DermaSense, Marleen Hempel · Oud-Beijerland</p>
+			<img src="/dermasense-logo-text.png" alt="DermaSense" width="2400" height="532" loading="lazy" />
+			<p>© {year} <span translate="no">DermaSense</span>, Marleen Hempel · Oud-Beijerland</p>
 		</div>
 	</div>
 </footer>
@@ -57,6 +57,7 @@ const year = new Date().getFullYear();
 	@use '../styles/mixins' as *;
 
 	.contact {
+		@include organic-edge($ds-sage-soft);
 		padding-block: var(--section) 2.5rem;
 		background: $ds-sage-soft;
 	}
@@ -167,7 +168,6 @@ const year = new Date().getFullYear();
 
 		img {
 			width: 170px;
-			mix-blend-mode: multiply;
 		}
 	}
 </style>
