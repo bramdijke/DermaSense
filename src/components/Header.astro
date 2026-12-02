@@ -16,10 +16,16 @@ const small = [
 ];
 
 const path = Astro.url.pathname.replace(/\/$/, '');
+
+interface Props {
+	// Al vanaf de server transparant renderen, zodat er bij het laden geen witte balk flitst.
+	over?: boolean;
+}
+const { over = false } = Astro.props;
 ---
 
 <!-- Menu – Logo – Afspraak. Het menu schuift de hele pagina als kaart opzij. -->
-<header class="header">
+<header class:list={['header', { 'is-over': over }]}>
 	<div class="header__inner">
 		<button class="header__toggle" type="button" aria-expanded="false" aria-controls="site-menu">
 			<span class="header__bars" aria-hidden="true"></span>
@@ -120,6 +126,16 @@ const path = Astro.url.pathname.replace(/\/$/, '');
 			}
 		});
 
+		// Boven de hero-foto is de header transparant met witte tekst. Een hero kan met
+		// [data-header-over] aangeven welk (donker) deel daarvoor geschikt is.
+		const hero =
+			document.querySelector<HTMLElement>('[data-header-over]') ?? document.querySelector<HTMLElement>('.hero');
+		const updateOver = () => {
+			const over = !!hero && hero.getBoundingClientRect().bottom > header.offsetHeight;
+			header.classList.toggle('is-over', over);
+		};
+		updateOver();
+
 		// Verberg de header bij naar beneden scrollen, toon hem weer bij omhoog scrollen.
 		let lastY = window.scrollY;
 		let ticking = false;
@@ -131,6 +147,7 @@ const path = Astro.url.pathname.replace(/\/$/, '');
 				requestAnimationFrame(() => {
 					const y = window.scrollY;
 					header.classList.toggle('is-scrolled', y > 8);
+					updateOver();
 					if (Math.abs(y - lastY) > 6) {
 						header.classList.toggle('is-hidden', y > lastY && y > 240);
 					}
@@ -167,6 +184,8 @@ const path = Astro.url.pathname.replace(/\/$/, '');
 			transform: translateY(-100%);
 		}
 
+		// Transparant boven de hero-foto, en in het open menu.
+		&.is-over,
 		:global(html.menu-open) & {
 			background: transparent;
 			box-shadow: none;
@@ -210,6 +229,7 @@ const path = Astro.url.pathname.replace(/\/$/, '');
 			&:hover { background: rgba($ds-text, 0.07); }
 		}
 
+		.is-over &,
 		:global(html.menu-open) & {
 			@include hover {
 				&:hover { background: rgba($ds-surface, 0.12); }
@@ -263,6 +283,7 @@ const path = Astro.url.pathname.replace(/\/$/, '');
 			opacity: 0;
 		}
 
+		.is-over &,
 		:global(html.menu-open) & {
 			img { opacity: 0; }
 			.header__logo-white { opacity: 1; }
@@ -304,6 +325,7 @@ const path = Astro.url.pathname.replace(/\/$/, '');
 			}
 		}
 
+		.is-over &,
 		:global(html.menu-open) & {
 			@include hover {
 				&:hover { background: rgba($ds-surface, 0.12); }

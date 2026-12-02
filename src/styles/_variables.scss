@@ -1,5 +1,5 @@
 // DermaSense brand styles, v0.1
-// Fonts: https://fonts.google.com/specimen/Belleza and /Inter
+// Fonts: https://www.fontshare.com/fonts/zodiak and https://fonts.google.com/specimen/Inter
 //
 // Sass-variabelen. Deze partial geeft zelf geen CSS-uitvoer, dus je kunt hem
 // overal veilig gebruiken met: @use "../styles/variables" as *;
@@ -35,11 +35,11 @@ $ds-ink: #1D2A1B;
 // Typography
 // Fonts komen uit de Astro Fonts API (astro.config.mjs), inclusief
 // metriek-gecorrigeerde fallbacks.
-// Koppen en tekst: één moderne grotesk. Accent: Fraunces cursief, voor
-// enkele woorden in een kop (in de data gemarkeerd met *sterretjes*).
-$ds-font-heading: var(--font-belleza), system-ui, sans-serif;
+// Koppen: Zodiak (serif). Lopende tekst: Inter. Accentwoorden in een kop
+// (in de data gemarkeerd met *sterretjes*) krijgen alleen een kleur.
+$ds-font-heading: var(--font-zodiak), Georgia, serif;
 $ds-font-body: var(--font-inter), system-ui, sans-serif;
-// Accentwoorden blijven in Belleza: geen fontwissel midden in een zin.
+// Accentwoorden blijven in Zodiak: geen fontwissel midden in een zin.
 $ds-font-accent: $ds-font-heading;
 
 // Shapes

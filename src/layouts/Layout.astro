@@ -8,9 +8,11 @@ import MobileCta from '../components/MobileCta.astro';
 interface Props {
   title: string;
   description: string;
+  // Pagina begint met een schermvullende foto: de header start dan meteen transparant.
+  photoHero?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, photoHero = false } = Astro.props;
 ---
 
 <html lang="nl">
@@ -20,8 +22,8 @@ const { title, description } = Astro.props;
 		<meta name="description" content={description} />
 		<meta name="theme-color" content="#FCF9F4" />
 		<link rel="icon" type="image/svg+xml" href="/dermasense-logo.svg" />
-		<!-- Zelf gehoste fonts: Belleza (koppen) en Inter (tekst) worden voorgeladen. -->
-		<Font cssVariable="--font-belleza" preload />
+		<!-- Zelf gehoste fonts: Zodiak (koppen) en Inter (tekst) worden voorgeladen. -->
+		<Font cssVariable="--font-zodiak" preload />
 		<Font cssVariable="--font-inter" preload />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
@@ -30,7 +32,7 @@ const { title, description } = Astro.props;
 	</head>
 	<body>
 		<a class="skip-link" href="#inhoud">Naar de inhoud</a>
-		<Header />
+		<Header over={photoHero} />
 		<!-- De hele pagina; schuift als kaart opzij zodra het menu opengaat. -->
 		<div class="page">
 			<main id="inhoud">

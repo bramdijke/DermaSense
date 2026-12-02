@@ -7,14 +7,14 @@ export default defineConfig({
 	// (geen render-blokkerende stylesheet van Google, wel preload).
 	fonts: [
 		{
-			provider: fontProviders.google(),
-			// Hoofdfont voor koppen en grote statements. Heeft maar één gewicht.
-			name: 'Belleza',
-			cssVariable: '--font-belleza',
+			provider: fontProviders.fontshare(),
+			// Hoofdfont voor koppen en grote statements (https://www.fontshare.com/fonts/zodiak).
+			name: 'Zodiak',
+			cssVariable: '--font-zodiak',
 			weights: ['400'],
-			styles: ['normal'],
-			subsets: ['latin'],
-			fallbacks: ['system-ui', 'sans-serif'],
+			// Cursief voor het accentwoord in de hero.
+			styles: ['normal', 'italic'],
+			fallbacks: ['Georgia', 'serif'],
 		},
 		{
 			provider: fontProviders.google(),

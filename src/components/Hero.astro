@@ -1,122 +1,367 @@
 ---
 import { Image } from 'astro:assets';
-import heroImage from '../assets/hero.jpg';
-import { contact, hero } from '../data/site';
+import heroImage from '../assets/hero-sunny-ng.jpg';
+import { hero } from '../data/site';
 
-// Twee regels: de eerste in de grotesk, de tweede cursief en in het oranje.
-// Elk woord krijgt een eigen masker voor de binnenkomst-animatie.
-const lines = hero.title.map((text, i) => ({ words: text.split(' '), accent: i === 1 }));
+// Gestapelde korte regels; de laatste cursief in de accentkleur. Elk woord
+// krijgt een eigen masker voor de binnenkomst-animatie.
+const lines = hero.title.map((text, i, all) => ({ words: text.split(' '), accent: i === all.length - 1 }));
 let n = 0;
+
+// Zwevende blaadjes over de foto, in de kleuren van het logo. Drie lagen diepte:
+// groot en wazig op de voorgrond, middelgroot, en klein en scherp op de achtergrond.
+// `depth` bepaalt hoe sterk een blad met de cursor meebeweegt (voorgrond het meest).
+// Ze blijven grotendeels weg van de tekst (mobiel onderin, desktop linksonder).
+// x/y = positie mobiel, dx/dy = positie desktop (in %).
+type Leaf = {
+	kind: 'leaf' | 'petal';
+	color: string;
+	size: number; // rem
+	x: number; y: number; dx: number; dy: number;
+	tilt: number; blur?: number; dur: number; delay: number; depth: number;
+};
+const leaves: Leaf[] = [
+	// Voorgrond: groot, wazig, half buiten beeld.
+	{ kind: 'leaf', color: 'var(--ds-leaf-green)', size: 7, x: 78, y: 4, dx: 88, dy: 6, tilt: 35, blur: 6, dur: 14, delay: -3, depth: 1.8 },
+	{ kind: 'petal', color: 'var(--ds-blossom-orange)', size: 5.5, x: -6, y: 18, dx: 62, dy: 84, tilt: -20, blur: 5, dur: 16, delay: -8, depth: 1.6 },
+	// Midden.
+	{ kind: 'leaf', color: 'var(--ds-sage)', size: 3.25, x: 62, y: 26, dx: 74, dy: 30, tilt: -40, blur: 1, dur: 11, delay: -1, depth: 0.9 },
+	{ kind: 'petal', color: 'var(--ds-peach)', size: 2.75, x: 20, y: 30, dx: 84, dy: 60, tilt: 60, blur: 1, dur: 12, delay: -6, depth: 0.8 },
+	{ kind: 'leaf', color: 'var(--ds-leaf-green)', size: 2.5, x: 84, y: 40, dx: 60, dy: 14, tilt: 110, dur: 10, delay: -4, depth: 0.7 },
+	{ kind: 'petal', color: 'var(--ds-blossom-orange)', size: 2.25, x: 44, y: 12, dx: 93, dy: 44, tilt: -70, dur: 13, delay: -9, depth: 0.7 },
+	// Achtergrond: klein en scherp.
+	{ kind: 'leaf', color: 'var(--ds-sage)', size: 1.25, x: 34, y: 20, dx: 48, dy: 16, tilt: 20, dur: 9, delay: -2, depth: 0.35 },
+	{ kind: 'petal', color: 'var(--ds-peach)', size: 1.1, x: 70, y: 16, dx: 70, dy: 72, tilt: -30, dur: 10, delay: -7, depth: 0.3 },
+	{ kind: 'leaf', color: 'var(--ds-leaf-green)', size: 1, x: 10, y: 8, dx: 78, dy: 88, tilt: 75, dur: 8, delay: -5, depth: 0.3 },
+	{ kind: 'petal', color: 'var(--ds-blossom-orange)', size: 0.9, x: 90, y: 24, dx: 40, dy: 8, tilt: 140, dur: 9, delay: -3, depth: 0.25 },
+];
 ---
 
+<!-- De foto vult het hele scherm; de navbar ligt er transparant overheen.
+     Lichte variant: de warme foto blijft zichtbaar en loopt onderin (en op desktop links)
+     over in crème, waar de donkere tekst op staat. Een warm "zonlicht" volgt de cursor. -->
 <section class="hero" id="top">
-	<p class="hero__meta label">Schoonheidssalon in Oud-Beijerland</p>
+	<div class="hero__media">
+		<!-- Foto: Sunny Ng via Unsplash (sunny-ng-KVIlNRoGwxk-unsplash) -->
+		<Image
+			src={heroImage}
+			alt="Close-up van een ontspannen gezicht met gesloten ogen in warm, zacht zonlicht"
+			widths={[640, 960, 1280, 1600, 2000, 2400]}
+			sizes="100vw"
+			loading="eager"
+			fetchpriority="high"
+		/>
+	</div>
 
-	<h1 class="hero__title">
+	<!-- Decoratief: zonlicht dat de cursor volgt (op touch: drijft vanzelf). -->
+	<div class="hero__light" aria-hidden="true"></div>
+
+	<!-- Donkere bovenrand voor de witte navbar. De header is alleen transparant
+	     zolang dit deel onder hem ligt (zie Header.astro). -->
+	<div class="hero__nav-shade" data-header-over aria-hidden="true"></div>
+
+	<!-- Decoratief. -->
+	<div class="hero__leaves" aria-hidden="true">
 		{
-			lines.map((line) => (
-				<span class:list={['hero__line', { 'hero__line--accent accent': line.accent }]}>
-					{line.words.map((word) => (
-						<span class="hero__word">
-							<span style={`--w: ${n++}`}>{word}</span>
-						</span>
-					))}
+			leaves.map((l) => (
+				<span
+					class:list={['hero__leaf', `hero__leaf--${l.kind}`]}
+					style={`--x:${l.x}%;--y:${l.y}%;--dx:${l.dx}%;--dy:${l.dy}%;--size:${l.size}rem;--tilt:${l.tilt}deg;--blur:${l.blur ?? 0}px;--dur:${l.dur}s;--delay:${l.delay}s;--depth:${l.depth};color:${l.color}`}
+				>
+					<span>
+						{l.kind === 'leaf' ? (
+							<svg viewBox="0 0 40 40">
+								<path d="M20 2C7 11 5 27 20 38C35 27 33 11 20 2Z" />
+								<path class="hero__vein" d="M20 7V35M20 17l-5-4M20 17l5-4M20 25l-6-4M20 25l6-4" />
+							</svg>
+						) : (
+							<svg viewBox="0 0 40 40">
+								<path d="M20 3C34 5 38 22 20 37C2 22 6 5 20 3Z" />
+							</svg>
+						)}
+					</span>
 				</span>
 			))
 		}
-	</h1>
-
-	<div class="hero__visual">
-		<div class="hero__media">
-			<div class="hero__zoom">
-				<!-- PLACEHOLDER: foto via Unsplash (https://images.unsplash.com/photo-1683408640631-2c99fff964d7) -->
-				<Image
-					src={heroImage}
-					alt="Een vrouw ligt met gesloten ogen ontspannen onder een witte handdoek tijdens een gezichtsbehandeling"
-					widths={[640, 960, 1280, 1600, 2000]}
-					sizes="(min-width: 1040px) 45vw, 100vw"
-					loading="eager"
-					fetchpriority="high"
-				/>
-			</div>
-		</div>
-
-		<!-- Ronde donkere knop op de rand van de foto. -->
-		<a href="#werkwijze" class="hero__down">
-			<span class="visually-hidden">Naar de inhoud</span>
-			<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-				<path d="M12 4v15M6 13l6 6 6-6"></path>
-			</svg>
-		</a>
 	</div>
 
-	<div class="hero__aside">
+	<div class="hero__content">
+		<h1 class="hero__title">
+			{
+				lines.map((line, l) => (
+					<span class:list={['hero__line', { 'hero__line--accent': line.accent }]} style={`--l: ${lines.length - l}`}>
+						{line.words.map((word) => (
+							<span class="hero__word">
+								<span style={`--w: ${n++}`}>{word}</span>
+							</span>
+						))}
+					</span>
+				))
+			}
+		</h1>
+
 		<p class="hero__intro">{hero.intro}</p>
-		<div class="hero__actions">
-			<a href="#contact" class="button">Afspraak maken</a>
-			<a href="#behandelingen" class="hero__link">Bekijk behandelingen</a>
-		</div>
-		<p class="hero__note">{contact.hours}</p>
 	</div>
+
+	<a class="hero__scroll" href="#werkwijze">
+		<span>Ontdek</span>
+		<span class="hero__scroll-line" aria-hidden="true"></span>
+	</a>
 </section>
+
+<script>
+	// Zonlicht en blaadjes volgen de cursor, met wat naloop (lerp) voor een zachte beweging.
+	// Alleen met een muis en zonder "verminder beweging"; anders doet CSS het werk.
+	const hero = document.querySelector<HTMLElement>('.hero');
+	const canFollow = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+
+	if (hero && canFollow.matches) {
+		const rest = { x: 0.62, y: 0.32 }; // ruststand, rechtsboven op het gezicht
+		const target = { ...rest };
+		const current = { ...rest };
+		let frame = 0;
+
+		const render = () => {
+			current.x += (target.x - current.x) * 0.08;
+			current.y += (target.y - current.y) * 0.08;
+			hero.style.setProperty('--lx', `${(current.x * 100).toFixed(2)}%`);
+			hero.style.setProperty('--ly', `${(current.y * 100).toFixed(2)}%`);
+			// -1..1 vanuit het midden, voor de diepte van de blaadjes.
+			hero.style.setProperty('--px', (current.x * 2 - 1).toFixed(3));
+			hero.style.setProperty('--py', (current.y * 2 - 1).toFixed(3));
+
+			const settled = Math.abs(target.x - current.x) < 0.001 && Math.abs(target.y - current.y) < 0.001;
+			frame = settled ? 0 : requestAnimationFrame(render);
+		};
+		const kick = () => {
+			if (!frame) frame = requestAnimationFrame(render);
+		};
+
+		hero.addEventListener('pointermove', (e) => {
+			const r = hero.getBoundingClientRect();
+			target.x = (e.clientX - r.left) / r.width;
+			target.y = (e.clientY - r.top) / r.height;
+			kick();
+		});
+		hero.addEventListener('pointerleave', () => {
+			Object.assign(target, rest);
+			kick();
+		});
+		hero.classList.add('is-following');
+		kick();
+	}
+</script>
 
 <style lang="scss">
 	@use '../styles/variables' as *;
 	@use '../styles/mixins' as *;
 
-	$container: 1320px;
+	// Warm donkerbruin voor de schaduw onder de navbar: past bij de foto, niet groen-grijs.
+	$warm-shade: #2b1a10;
 
+	// Zodat het zonlicht ook zonder JS (touch) vloeiend kan bewegen.
+	@property --lx {
+		syntax: '<percentage>';
+		inherits: true;
+		initial-value: 62%;
+	}
+
+	@property --ly {
+		syntax: '<percentage>';
+		inherits: true;
+		initial-value: 32%;
+	}
+
+	// Volledig scherm, van rand tot rand, onder de vaste header door.
 	.hero {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 1.75rem;
-		padding: 1.5rem var(--gutter) clamp(4rem, 8vw, 7rem);
+		--lx: 62%;
+		--ly: 32%;
+		--px: 0;
+		--py: 0;
 
-		@include lg {
-			// Tekst links, het bloemblad rechts; beide binnen de container.
-			grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-			grid-template-rows: auto auto auto;
-			align-content: center;
-			column-gap: clamp(3rem, 5vw, 6rem);
-			row-gap: clamp(1.75rem, 3vw, 2.75rem);
-			min-height: calc(100svh - 4.75rem);
-			padding: 2rem max(var(--gutter), calc((100vw - #{$container}) / 2)) clamp(4rem, 7vw, 7rem);
+		position: relative;
+		display: grid;
+		align-items: end;
+		margin-top: calc(-1 * var(--header-h));
+		height: 100svh;
+		min-height: 36rem;
+		overflow: hidden;
+		background: $ds-background;
+		isolation: isolate;
+
+		@include md {
+			min-height: 32rem;
+		}
+
+		// Crème waas aan de leeskant: mobiel van onderen, desktop van linksonder.
+		// Onderaan volledig crème, zodat de hero naadloos overloopt in de volgende sectie.
+		&::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			z-index: -2;
+			pointer-events: none;
+			background: linear-gradient(
+				0deg,
+				$ds-background 0%,
+				rgba($ds-background, 0.96) 34%,
+				rgba($ds-background, 0.78) 50%,
+				rgba($ds-background, 0) 74%
+			);
+
+			@include md {
+				background:
+					linear-gradient(0deg, $ds-background 0%, rgba($ds-background, 0.7) 22%, rgba($ds-background, 0) 48%),
+					linear-gradient(90deg, rgba($ds-background, 0.94) 0%, rgba($ds-background, 0.8) 30%, rgba($ds-background, 0) 62%);
+			}
 		}
 	}
 
-	.hero__meta {
-		@include lg {
-			grid-column: 1;
-			grid-row: 1;
+	.hero__media {
+		position: absolute;
+		inset: 0;
+		z-index: -4;
+
+		:global(img) {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			// Staand: oog en neus in beeld, boven de tekst onderin.
+			object-position: 50% 35%;
+
+			// Liggend: iets ingezoomd naar rechts, zodat het gezicht naast de tekst valt.
+			@include md {
+				object-position: 50% 42%;
+				scale: 1.15;
+				transform-origin: 90% 40%;
+			}
+		}
+	}
+
+	// Warm zonlicht: een zachte gloed die de foto oplicht waar de cursor is.
+	.hero__light {
+		position: absolute;
+		inset: 0;
+		z-index: -3;
+		pointer-events: none;
+		mix-blend-mode: soft-light;
+		background:
+			radial-gradient(
+				circle at var(--lx) var(--ly),
+				rgba(#fff3dc, 0.95) 0%,
+				rgba($ds-peach, 0.6) 14%,
+				rgba($ds-blossom-orange, 0.25) 30%,
+				rgba($ds-blossom-orange, 0) 52%
+			);
+
+		// Een kleine heldere kern erbovenop, als een lichtvlek.
+		&::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			mix-blend-mode: screen;
+			background: radial-gradient(circle at var(--lx) var(--ly), rgba(#fff3dc, 0.35) 0%, rgba(#fff3dc, 0) 18%);
+		}
+	}
+
+	.hero__nav-shade {
+		position: absolute;
+		inset: 0 0 auto;
+		height: calc(var(--header-h) + 5rem);
+		z-index: -1;
+		pointer-events: none;
+		background: linear-gradient(180deg, rgba($warm-shade, 0.5) 0%, rgba($warm-shade, 0.22) 45%, rgba($warm-shade, 0) 100%);
+	}
+
+	// Blaadjes: buitenste span plaatst (en volgt de cursor), binnenste span zweeft.
+	.hero__leaves {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		pointer-events: none;
+	}
+
+	.hero__leaf {
+		position: absolute;
+		left: var(--x);
+		top: var(--y);
+		width: var(--size);
+		aspect-ratio: 1;
+		rotate: var(--tilt);
+		// Voorgrondblaadjes bewegen meer dan achtergrondblaadjes: diepte.
+		translate: calc(var(--px) * var(--depth) * -1.75rem) calc(var(--py) * var(--depth) * -1.25rem);
+		filter: blur(var(--blur)) drop-shadow(0 6px 10px rgba($warm-shade, 0.18));
+
+		@include md {
+			left: var(--dx);
+			top: var(--dy);
+		}
+
+		> span {
+			display: block;
+			width: 100%;
+			height: 100%;
+		}
+
+		svg {
+			display: block;
+			width: 100%;
+			height: 100%;
+			fill: currentColor;
+			overflow: visible;
+		}
+	}
+
+	.hero__vein {
+		fill: none;
+		stroke: rgba($ds-ink, 0.28);
+		stroke-width: 1.2;
+		stroke-linecap: round;
+	}
+
+	.hero__leaf--petal svg {
+		// Bloemblaadjes iets doorschijnend, zoals in het logo.
+		opacity: 0.92;
+	}
+
+	.hero__content {
+		position: relative;
+		display: grid;
+		justify-items: start;
+		gap: clamp(1rem, 2.4svh, 1.75rem);
+		// Breed genoeg dat elke titelregel op desktop op één regel past.
+		max-width: 74rem;
+		padding: calc(var(--header-h) + 1.5rem) clamp(1.5rem, 1rem + 2vw, 2.5rem) clamp(2.5rem, 1.5rem + 4svh, 4rem);
+		color: $ds-text;
+
+		@include md {
+			padding: calc(var(--header-h) + 2rem) clamp(2.5rem, 1rem + 5vw, 6rem) clamp(3rem, 1rem + 7svh, 7rem);
 		}
 	}
 
 	.hero__title {
-		position: relative;
-		z-index: 1;
 		font-family: $ds-font-heading;
 		font-weight: 400;
-		font-size: clamp(2.75rem, 1rem + 4.8vw, 6rem);
+		// Ook begrensd door de schermhoogte, zodat de titel op lage schermen in beeld blijft.
+		font-size: min(clamp(3.75rem, 1rem + 7.2vw, 8.5rem), 13svh);
+		// Strak gestapeld, met net genoeg ruimte voor onderstokken (g, j).
 		line-height: 1;
-		letter-spacing: -0.045em;
+		letter-spacing: -0.03em;
 		color: $ds-text;
 		overflow-wrap: break-word;
-
-		@include lg {
-			grid-column: 1;
-			grid-row: 2;
-		}
 	}
 
+	// Gebalanceerd: geen los woord op een eigen regel.
 	.hero__line {
 		display: block;
+		text-wrap: balance;
 	}
 
-	// Cursieve Fraunces oogt kleiner dan de grotesk; iets groter en ingesprongen.
+	// Laatste regel: cursief, in de warme accentkleur (AA op crème).
 	.hero__line--accent {
 		color: $ds-orange-text;
-		font-size: 1.08em;
-		padding-left: clamp(0rem, 4vw, 4rem);
+		font-style: italic;
+		letter-spacing: -0.02em;
 	}
 
 	// Elk woord schuift omhoog vanuit een "masker".
@@ -124,7 +369,6 @@ let n = 0;
 		display: inline-block;
 		overflow: hidden;
 		vertical-align: top;
-		// Ruimte voor uitlopers (j, g) en de cursieve schuinte.
 		padding: 0 0.08em 0.14em 0;
 		margin: 0 0.14em -0.14em 0;
 
@@ -133,156 +377,53 @@ let n = 0;
 		}
 	}
 
-	.hero__visual {
-		position: relative;
-		order: -1;
-		// Ruimte voor de schuine stand en het blaadje ernaast.
-		padding: 0.5rem 1rem 1.5rem 0.5rem;
+	.hero__intro {
+		max-width: 22rem;
+		color: $ds-text;
+		font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.625rem);
+		line-height: 1.5;
+		text-wrap: balance;
+	}
 
-		@include lg {
-			order: 0;
-			grid-column: 2;
-			grid-row: 1 / -1;
-			align-self: center;
-			padding: 1rem 2rem 2.5rem 1rem;
+	// Scroll-hint rechtsonder, alleen op desktop (mobiel is de ruimte voor de tekst).
+	.hero__scroll {
+		display: none;
+
+		@include md {
+			position: absolute;
+			right: clamp(2.5rem, 1rem + 5vw, 6rem);
+			bottom: clamp(3rem, 1rem + 7svh, 7rem);
+			display: grid;
+			justify-items: center;
+			gap: 0.75rem;
+			color: $ds-text;
+			font-size: 0.8125rem;
+			letter-spacing: 0.14em;
+			text-transform: uppercase;
+			text-decoration: none;
 		}
 
-		// Klein oranje blaadje uit het logo, losgewaaid naast de foto.
+		&:focus-visible {
+			outline: 2px solid $ds-primary;
+			outline-offset: 6px;
+			border-radius: $ds-radius-sm;
+		}
+	}
+
+	.hero__scroll-line {
+		position: relative;
+		width: 1px;
+		height: 3.5rem;
+		overflow: hidden;
+		background: rgba($ds-text, 0.2);
+
 		&::after {
 			content: '';
 			position: absolute;
-			right: 0;
-			bottom: 0;
-			width: clamp(1.75rem, 1.2rem + 1.5vw, 2.75rem);
-			aspect-ratio: 1;
-			background: $ds-blossom-orange;
-			border-radius: 0 50%;
-			rotate: 18deg;
-			pointer-events: none;
+			inset: 0;
+			background: $ds-text;
+			transform: translateY(-100%);
 		}
-	}
-
-	// De hele foto als één bloemblad uit het logo: ronde hoeken linksboven en
-	// rechtsonder, spitse hoeken rechtsboven en linksonder. Licht schuin gezet.
-	.hero__media {
-		overflow: hidden;
-		aspect-ratio: 4 / 5;
-		max-height: 62svh;
-		width: 100%;
-		border-radius: 50% 1.25rem 50% 1.25rem / 40% 1.25rem 40% 1.25rem;
-		rotate: -3deg;
-
-		@include md {
-			aspect-ratio: 5 / 4;
-		}
-
-		@include lg {
-			aspect-ratio: 4 / 5;
-			max-height: min(72svh, 44rem);
-			margin-inline: auto;
-		}
-	}
-
-	.hero__zoom {
-		height: 100%;
-
-		:global(img) {
-			width: 100%;
-			height: 100%;
-			object-fit: cover;
-			// Gezicht in beeld; het merklogo op de hoofdband valt buiten de uitsnede.
-			object-position: 72% 40%;
-			// Tegen de schuine stand in, zodat de foto zelf recht blijft.
-			rotate: 3deg;
-			scale: 1.08;
-		}
-	}
-
-	// Ronde donkere knop, half over de onderrand van de foto.
-	.hero__down {
-		position: absolute;
-		right: 1rem;
-		bottom: 1rem;
-		display: grid;
-		place-items: center;
-		width: 3.75rem;
-		height: 3.75rem;
-		border-radius: 50%;
-		background: $ds-ink;
-		color: $ds-surface;
-		transition: transform 0.4s $ease-out, background-color 0.25s $ease-out;
-
-		@include lg {
-			right: auto;
-			left: 0;
-			bottom: 14%;
-			width: 4.5rem;
-			height: 4.5rem;
-			translate: -35% 0;
-		}
-
-		svg {
-			width: 1.4rem;
-			height: 1.4rem;
-			fill: none;
-			stroke: currentColor;
-			stroke-width: 1.5;
-			stroke-linecap: round;
-			stroke-linejoin: round;
-		}
-
-		@include hover {
-			&:hover {
-				background: $ds-primary;
-				transform: translateY(3px);
-			}
-		}
-	}
-
-	.hero__aside {
-		position: relative;
-		z-index: 1;
-		display: grid;
-		gap: 1.75rem;
-		max-width: 30rem;
-
-		@include lg {
-			grid-column: 1;
-			grid-row: 3;
-		}
-	}
-
-	.hero__intro {
-		color: $ds-text-muted;
-		font-size: clamp(1.125rem, 1rem + 0.4vw, 1.3125rem);
-		line-height: 1.5;
-	}
-
-	.hero__actions {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 1rem 1.75rem;
-	}
-
-	.hero__link {
-		padding-block: 0.3rem;
-		color: $ds-text;
-		font-weight: 600;
-		text-decoration: none;
-		background: linear-gradient($ds-blossom-orange, $ds-blossom-orange) 0 100% / 100% 2px no-repeat;
-		transition: background-size 0.5s $ease-out;
-
-		@include hover {
-			&:hover {
-				background-size: 30% 2px;
-			}
-		}
-	}
-
-	.hero__note {
-		color: $ds-text-muted;
-		font-size: 0.875rem;
 	}
 
 	@include motion {
@@ -291,54 +432,84 @@ let n = 0;
 			animation-delay: calc(0.15s + var(--w) * 0.06s);
 		}
 
-		// Alleen transform en opacity: goedkoop voor de compositor.
-		.hero__media {
-			animation: open 1.4s $ease-out both;
-		}
-
-		.hero__zoom :global(img) {
+		.hero__media :global(img) {
 			animation: settle 2.2s $ease-out both;
 		}
 
-		.hero__meta,
-		.hero__aside,
-		.hero__down {
+		.hero__intro {
 			animation: fade 1.2s 0.8s $ease-out both;
 		}
 
-		// De foto zakt heel licht weg terwijl je wegscrollt.
+		.hero__scroll {
+			animation: fade 1.2s 1.2s $ease-out both;
+		}
+
+		.hero__scroll-line::after {
+			animation: scroll-hint 2.4s 2s $ease-in-out infinite;
+		}
+
+		.hero__light {
+			animation: fade-in 2.4s 0.4s $ease-out both;
+		}
+
+		// Blaadjes waaien binnen en blijven daarna rustig zweven.
+		.hero__leaf {
+			animation: blow-in 1.8s $ease-out both;
+			animation-delay: calc(0.3s + var(--dur) * 0.05s);
+		}
+
+		.hero__leaf > span {
+			animation: drift var(--dur) ease-in-out infinite;
+			animation-delay: var(--delay);
+		}
+
+		// Zonder muis (touch): het licht drijft vanzelf langzaam over het gezicht.
+		@media (hover: none), (pointer: coarse) {
+			.hero {
+				animation: sun-drift 18s ease-in-out infinite alternate;
+			}
+		}
+
+		// Scroll: de foto schuift langzamer mee (parallax), de titelregels wijken
+		// uiteen (bovenste het snelst) en de tekst vervaagt.
 		@supports (animation-timeline: scroll()) {
-			.hero__zoom {
-				animation: drift linear both;
+			.hero__media {
+				animation: parallax linear both;
 				animation-timeline: scroll(root);
 				animation-range: 0 100svh;
+			}
+
+			.hero__leaves {
+				animation: leaves-out linear both;
+				animation-timeline: scroll(root);
+				animation-range: 0 100svh;
+			}
+
+			.hero__line {
+				animation: line-out linear both;
+				animation-timeline: scroll(root);
+				animation-range: 0 80svh;
+			}
+
+			.hero__content {
+				animation: content-out linear both;
+				animation-timeline: scroll(root);
+				animation-range: 10svh 70svh;
 			}
 		}
 	}
 
-	@keyframes rise {
-		from {
-			transform: translateY(105%);
-		}
+	@media (prefers-reduced-motion: no-preference) {
+		.hero__leaf > span { will-change: transform; }
+		.hero.is-following .hero__leaf { will-change: translate; }
 	}
 
-	@keyframes open {
-		from {
-			opacity: 0;
-			transform: translateY(6%);
-		}
+	@keyframes rise {
+		from { transform: translateY(105%); }
 	}
 
 	@keyframes settle {
-		from {
-			transform: scale(1.15);
-		}
-	}
-
-	@keyframes drift {
-		to {
-			transform: scale(1.06) translateY(2.5%);
-		}
+		from { transform: scale(1.1); }
 	}
 
 	@keyframes fade {
@@ -346,5 +517,50 @@ let n = 0;
 			opacity: 0;
 			transform: translateY(12px);
 		}
+	}
+
+	@keyframes fade-in {
+		from { opacity: 0; }
+	}
+
+	@keyframes blow-in {
+		from {
+			opacity: 0;
+			transform: translate(-3rem, -2rem) rotate(-60deg) scale(0.6);
+		}
+	}
+
+	@keyframes drift {
+		25% { transform: translate(0.6rem, 0.9rem) rotate(10deg); }
+		50% { transform: translate(-0.4rem, 1.6rem) rotate(-6deg); }
+		75% { transform: translate(-0.8rem, 0.6rem) rotate(8deg); }
+	}
+
+	@keyframes sun-drift {
+		0% { --lx: 40%; --ly: 22%; }
+		50% { --lx: 70%; --ly: 30%; }
+		100% { --lx: 55%; --ly: 48%; }
+	}
+
+	@keyframes scroll-hint {
+		0% { transform: translateY(-100%); }
+		50% { transform: translateY(0); }
+		100% { transform: translateY(100%); }
+	}
+
+	@keyframes parallax {
+		to { transform: translateY(35svh); }
+	}
+
+	@keyframes leaves-out {
+		to { transform: translateY(-20svh); }
+	}
+
+	@keyframes line-out {
+		to { transform: translateY(calc(var(--l) * -6svh)); }
+	}
+
+	@keyframes content-out {
+		to { opacity: 0; }
 	}
 </style>

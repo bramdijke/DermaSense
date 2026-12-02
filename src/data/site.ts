@@ -16,19 +16,10 @@ export const contact = {
 };
 
 export const hero = {
-  title: ['Rust en balans voor je huid,', 'aandacht voor jou!'],
-  intro: 'Bionome huidverzorging volledig op maat in een rustige salon.',
+  // Elke regel staat op een eigen regel; de laatste in de accentkleur.
+  title: ['Jouw huid', 'in goede', 'handen'],
+  intro: 'Bionome huidverzorging op maat, in Oud-Beijerland.',
 };
-
-// Korte kenmerken voor de rij met iconen onder de hero.
-export const highlights = [
-  'Sinds 1997 in Oud-Beijerland',
-  'Uitsluitend met de hand',
-  'Zonder apparaten of naalden',
-  'Dr. Baumann sinds 2004',
-  'Vrij van parfum en conserveerstoffen',
-  'Vegan en PETA gecertificeerd',
-];
 
 export const intro = {
   statement:
@@ -47,29 +38,36 @@ export const reasons = {
 };
 
 export const treatmentsIntro = {
-  title: 'Gezichtsbehandelingen',
+  // Ook Body Sugaring staat erbij, dus niet alleen gezichtsbehandelingen.
+  title: 'Behandelingen',
   subtitle: 'De natuurlijke schoonheid van de producten van Dr. Baumann',
   lead: 'Ik zie en voel wat jouw huid nodig heeft én weet wat juist niet.',
+  cta: 'Plan je kennismaking',
 };
 
 type Treatment = {
   name: string;
-  description?: string;
+  subtitle?: string;
+  description: string;
   note?: string;
   duration?: string;
   price?: string;
 };
 
+// Alle behandelingen als gelijke kaartjes naast elkaar.
 export const treatments: Treatment[] = [
   {
-    name: 'Kennismaking met huidanalyse en gezichtsbehandeling Compact',
+    name: 'Kennismaking',
+    subtitle: 'Huidanalyse en gezichtsbehandeling Compact',
+    description: 'We bekijken samen je huid en wat ze nodig heeft, gevolgd door een korte behandeling.',
     note: 'Eenmalig te boeken voor nieuwe klanten',
     duration: 'ca. 45 min',
     // PLACEHOLDER: prijs
     price: '€ 00,-',
   },
   {
-    name: 'Balans gezichtsbehandeling met massage',
+    name: 'Balans',
+    subtitle: 'Gezichtsbehandeling met massage',
     description: 'Reiniging en voeding, geheel aangepast aan de huidconditie van het moment.',
     duration: 'ca. 60 min',
     // PLACEHOLDER: prijs
@@ -77,6 +75,7 @@ export const treatments: Treatment[] = [
   },
   {
     name: 'Body Sugaring',
+    subtitle: 'Ontharen met suikerpasta',
     description: 'Mild ontharen met suikerpasta van bovenlip en/of kin of oksels.',
   },
 ];
