@@ -1,5 +1,6 @@
 ---
 import { Font } from 'astro:assets';
+import 'lenis/dist/lenis.css';
 import '../styles/global.scss';
 import Header from '../components/Header.astro';
 import Contact from '../components/Contact.astro';
@@ -63,5 +64,47 @@ const { title, description, photoHero = false } = Astro.props;
 		items.forEach((el) => io.observe(el));
 	} else {
 		items.forEach((el) => el.classList.add('is-in'));
+	}
+</script>
+
+<script>
+	// Smooth scrolling met Lenis: het scrollen loopt zacht uit (0,9 s, expo-uitloop).
+	// Lenis scrollt het echte venster, dus de scroll-gestuurde CSS-animaties
+	// (parallax, de hand, de woorden) lopen gewoon mee en worden net zo soepel.
+	import Lenis from 'lenis';
+
+	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+	if (!reduced.matches) {
+		const lenis = new Lenis({
+			duration: 0.9,
+			easing: (t) => Math.min(1, 1.001 - Math.pow(2, -11 * t)),
+			autoRaf: true,
+		});
+
+		// Zolang het menu open is staat de pagina stil.
+		const root = document.documentElement;
+		new MutationObserver(() => {
+			if (root.classList.contains('menu-open')) lenis.stop();
+			else lenis.start();
+		}).observe(root, { attributes: true, attributeFilter: ['class'] });
+
+		// Links naar een plek op dezelfde pagina (#behandelingen, "Ontdek") scrollen
+		// ook zacht, met ruimte voor de header erboven.
+		document.addEventListener('click', (e) => {
+			if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+			const link = (e.target as Element).closest<HTMLAnchorElement>('a[href*="#"]');
+			if (!link || link.target === '_blank') return;
+
+			const url = new URL(link.href);
+			if (url.pathname !== location.pathname || !url.hash) return;
+			const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+			if (!target) return;
+
+			e.preventDefault();
+			lenis.start();
+			lenis.scrollTo(target, { offset: -80 });
+			history.pushState(null, '', url.hash);
+		});
 	}
 </script>

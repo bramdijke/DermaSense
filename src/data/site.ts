@@ -31,9 +31,10 @@ export const reasons = {
   title: 'Een gezonde huid is een *mooie huid* en cruciaal voor je algehele gezondheid',
   lead: 'Het verzorgen, beschermen en gezond houden van de huid is van groot belang, omdat:',
   items: [
-    'De huid een essentieel onderdeel is van ons immuunsysteem.',
-    'De bacterieflora en de huidbarrière nuttig en belangrijk zijn.',
-    'De celreserves van de huid beperkt zijn.',
+    // Het woord tussen *sterretjes* is het kernwoord van de reden.
+    'De huid een essentieel onderdeel is van ons *immuunsysteem*.',
+    'De bacterieflora en de *huidbarrière* nuttig en belangrijk zijn.',
+    'De celreserves van de huid *beperkt* zijn.',
   ],
 };
 
@@ -54,29 +55,59 @@ type Treatment = {
   price?: string;
 };
 
-// Alle behandelingen als gelijke kaartjes naast elkaar.
-export const treatments: Treatment[] = [
+// Behandelingen in groepen, elk met een eigen label boven de lijst.
+// De nummering loopt door over de groepen heen (01–05).
+export const treatmentGroups: { label: string; items: Treatment[] }[] = [
   {
-    name: 'Kennismaking',
-    subtitle: 'Huidanalyse en gezichtsbehandeling Compact',
-    description: 'We bekijken samen je huid en wat ze nodig heeft, gevolgd door een korte behandeling.',
-    note: 'Eenmalig te boeken voor nieuwe klanten',
-    duration: 'ca. 45 min',
-    // PLACEHOLDER: prijs
-    price: '€ 00,-',
+    label: 'Huidverzorging',
+    items: [
+      {
+        name: 'Kennismaking',
+        subtitle: 'Huidanalyse en gezichtsbehandeling Compact',
+        description: 'We bekijken samen je huid en wat ze nodig heeft, gevolgd door een korte behandeling.',
+        note: 'Eenmalig te boeken voor nieuwe klanten',
+        duration: 'ca. 45 min',
+        // PLACEHOLDER: prijs
+        price: '€ 00,-',
+      },
+      {
+        name: 'Balans',
+        subtitle: 'Gezichtsbehandeling met massage',
+        description: 'Reiniging en voeding, geheel aangepast aan de huidconditie van het moment.',
+        duration: 'ca. 60 min',
+        // PLACEHOLDER: prijs
+        price: '€ 00,-',
+      },
+      {
+        name: 'Body Sugaring',
+        subtitle: 'Ontharen met suikerpasta',
+        description: 'Mild ontharen met suikerpasta van bovenlip en/of kin of oksels.',
+        duration: 'op aanvraag',
+        // PLACEHOLDER: prijs
+        price: '€ 00,-',
+      },
+    ],
   },
   {
-    name: 'Balans',
-    subtitle: 'Gezichtsbehandeling met massage',
-    description: 'Reiniging en voeding, geheel aangepast aan de huidconditie van het moment.',
-    duration: 'ca. 60 min',
-    // PLACEHOLDER: prijs
-    price: '€ 00,-',
-  },
-  {
-    name: 'Body Sugaring',
-    subtitle: 'Ontharen met suikerpasta',
-    description: 'Mild ontharen met suikerpasta van bovenlip en/of kin of oksels.',
+    label: 'Pedicure',
+    items: [
+      {
+        name: 'Pedicure',
+        subtitle: 'Verzorging van voeten en nagels',
+        // PLACEHOLDER: tekst, duur en prijs
+        description: 'Voetbad, nagels knippen en vijlen, eelt en likdoorns verwijderen.',
+        duration: 'ca. 45 min',
+        price: '€ 00,-',
+      },
+      {
+        name: 'Pedicure Compleet',
+        subtitle: 'Pedicure met voetmassage',
+        // PLACEHOLDER: tekst, duur en prijs
+        description: 'De pedicure, afgerond met een ontspannende voetmassage en verzorgende crème.',
+        duration: 'ca. 60 min',
+        price: '€ 00,-',
+      },
+    ],
   },
 ];
 

@@ -1,34 +1,57 @@
 ---
 import { intro } from '../data/site';
-import { plain } from '../utils/accent';
+import { words } from '../utils/accent';
 
-const words = plain(intro.statement).split(' ');
+const statement = words(intro.statement);
+
+// Vingertop van de middelvinger: hier landt het bloemblaadje.
+const tip = { x: 113, y: 27 };
 ---
 
 <section class="intro" id="werkwijze" aria-label="Mijn werkwijze">
 	<div class="container intro__inner">
 		<div class="intro__side">
-			<!-- Eén doorlopende lijn tekent een hand terwijl je scrollt; het oranje
-			     bloemblaadje uit het logo dwarrelt op de vingertoppen. Decoratief. -->
-			<svg class="intro__hand" viewBox="0 -24 200 284" aria-hidden="true" focusable="false" data-reveal>
+			<!-- Eén doorlopende lijn tekent een hand terwijl je scrollt. Daarna dwarrelt het
+			     oranje bloemblaadje uit het logo omlaag, landt op de vingertop en geeft een
+			     zachte rimpeling: de aanraking. Puur decoratief. -->
+			<svg class="intro__hand" viewBox="0 -60 200 320" aria-hidden="true" focusable="false" data-reveal>
+				<defs>
+					<radialGradient id="intro-glow" cx="50%" cy="55%" r="50%">
+						<stop offset="0%" stop-color="#F9C98A" stop-opacity="0.55"></stop>
+						<stop offset="60%" stop-color="#FBE7CC" stop-opacity="0.35"></stop>
+						<stop offset="100%" stop-color="#FBE7CC" stop-opacity="0"></stop>
+					</radialGradient>
+				</defs>
+
+				<ellipse class="intro__hand-glow" cx="108" cy="140" rx="100" ry="120" fill="url(#intro-glow)"></ellipse>
+
 				<path
 					class="intro__hand-line"
 					pathLength="1"
 					d="M72 256C71 228 68 202 62 184C54 168 38 152 27 136C18 123 24 109 37 113C50 117 62 134 74 146C72 118 66 88 63 64C61 50 81 46 84 60C88 82 93 106 96 124C97 129 101 128 101 123C101 96 101 66 102 40C103 25 124 25 124 41C124 66 122 96 121 122C121 127 125 127 126 122C129 98 134 76 139 60C143 46 162 50 159 65C155 88 150 110 148 130C148 135 152 136 154 131C160 116 167 102 173 92C180 80 195 88 189 101C180 120 174 140 171 158C167 184 158 200 154 218C152 232 151 244 151 256"
 				></path>
 				<path class="intro__hand-crease" pathLength="1" d="M78 154C96 170 98 204 88 228"></path>
-				<path class="intro__hand-petal" pathLength="1" d="M120 12C109 6 105 -8 112 -20C123 -14 127 0 120 12Z"></path>
+
+				<g transform={`translate(${tip.x} ${tip.y})`}>
+					<circle class="intro__hand-ripple" r="9"></circle>
+					<circle class="intro__hand-ripple intro__hand-ripple--late" r="9"></circle>
+					<!-- Bloemblad met punt onderaan (0,0): die raakt de vingertop. -->
+					<path class="intro__hand-petal" d="M0 -1C-10 -7 -12 -22 -3 -34C9 -27 10 -12 0 -1Z"></path>
+				</g>
 			</svg>
 		</div>
 
-		<div>
-			<!-- Woorden kleuren in terwijl je scrollt (alleen in browsers die dat ondersteunen). -->
-			<p class="intro__text">
+		<div class="intro__content">
+			<!-- Woorden komen langzaam tevoorschijn terwijl je scrollt. Browsers zonder
+			     scroll-timelines laten ze één keer na elkaar inkomen (via data-reveal). -->
+			<p class="intro__text" data-reveal>
 				{
-					words.map((word) => (
-						<span class="intro__word">
-							{word}{' '}
-						</span>
+					statement.map((word, i) => (
+						<>
+							<span class="intro__word" style={`--i: ${i}`}>
+								{word.map((p) => (p.accent ? <em>{p.text}</em> : p.text))}
+							</span>{' '}
+						</>
 					))
 				}
 			</p>
@@ -41,54 +64,45 @@ const words = plain(intro.statement).split(' ');
 	@use '../styles/variables' as *;
 	@use '../styles/mixins' as *;
 
-	// Bovenkant korter: de hero heeft zelf al ruimte aan de onderkant.
+	// Ruimte boven, zodat de hero eerst rustig uitloopt in het crème.
+	// De sectie is zelf de scroll-tijdlijn, zodat de (sticky) hand blijft animeren.
 	.intro {
-		padding-block: clamp(1rem, 3vw, 3rem) var(--section);
+		padding-block: clamp(3.5rem, 2rem + 5vw, 7rem) var(--section);
+		view-timeline-name: --intro;
 	}
 
 	.intro__inner {
 		display: grid;
-		gap: 2rem;
+		gap: 1.5rem;
 
 		@include lg {
 			grid-template-columns: 3fr 9fr;
 			gap: 3rem;
-			align-items: start;
 		}
 	}
 
-	// Mobiel: label links, hand rechts ernaast. Desktop: hand onder het label.
+	// Mobiel: hand gecentreerd boven de tekst. Desktop: hand blijft staan terwijl de tekst langsschuift.
 	.intro__side {
-		display: flex;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: 1.5rem;
-
 		@include lg {
-			flex-direction: column;
-			justify-content: flex-start;
-			gap: 2.5rem;
-			padding-top: 1.1rem;
+			align-self: stretch;
 		}
 	}
 
 	.intro__hand {
-		flex: none;
-		width: clamp(5.5rem, 4rem + 8vw, 8rem);
+		display: block;
+		width: clamp(8.5rem, 6rem + 12vw, 11rem);
+		margin-inline: auto;
 		height: auto;
 		overflow: visible;
 		fill: none;
 		stroke-linecap: round;
 		stroke-linejoin: round;
-		// Eigen view-timeline, zodat de lijnen kunnen tekenen terwijl de hand door beeld schuift.
-		view-timeline-name: --hand;
 
 		@include lg {
+			position: sticky;
+			top: 18vh;
 			width: min(100%, 12.5rem);
-		}
-
-		path {
-			stroke-dasharray: 1;
+			margin-inline: 0;
 		}
 	}
 
@@ -96,6 +110,7 @@ const words = plain(intro.statement).split(' ');
 	.intro__hand-crease {
 		stroke: $ds-primary;
 		stroke-width: 2.25;
+		stroke-dasharray: 1;
 	}
 
 	.intro__hand-crease {
@@ -103,8 +118,22 @@ const words = plain(intro.statement).split(' ');
 	}
 
 	.intro__hand-petal {
+		fill: $ds-blossom-orange;
+		transform-box: fill-box;
+		transform-origin: 50% 100%;
+	}
+
+	.intro__hand-ripple {
 		stroke: $ds-blossom-orange;
-		stroke-width: 2.25;
+		stroke-width: 1.25;
+		opacity: 0;
+		transform-box: fill-box;
+		transform-origin: center;
+	}
+
+	.intro__hand-glow {
+		transform-box: fill-box;
+		transform-origin: center;
 	}
 
 	.intro__text {
@@ -114,6 +143,16 @@ const words = plain(intro.statement).split(' ');
 		letter-spacing: -0.035em;
 		color: $ds-text;
 		text-wrap: pretty;
+
+		em {
+			font-family: $ds-font-accent;
+			font-style: italic;
+			color: $ds-primary;
+		}
+	}
+
+	.intro__word {
+		display: inline-block;
 	}
 
 	.intro__emphasis {
@@ -127,42 +166,103 @@ const words = plain(intro.statement).split(' ');
 	}
 
 	@include motion {
-		// Startstand: lijnen nog niet getekend (alleen met JS, anders blijft de hand gewoon zichtbaar).
-		:global(.js) .intro__hand path {
-			stroke-dashoffset: 1;
+		// Startstand van de hand (alleen met JS, anders blijft alles gewoon zichtbaar).
+		:global(.js) .intro__hand {
+			.intro__hand-line,
+			.intro__hand-crease {
+				stroke-dashoffset: 1;
+			}
+
+			.intro__hand-petal {
+				opacity: 0;
+			}
+
+			.intro__hand-glow {
+				opacity: 0;
+				transform: scale(0.6);
+			}
 		}
 
-		// Scroll-gestuurd: de hand tekent mee met je scrollpositie.
+		// Scroll-gestuurd: alles beweegt mee met je scrollpositie door de sectie.
 		@supports (animation-timeline: view()) {
+			:global(.js) .intro__text[data-reveal],
+			:global(.js) .intro__hand[data-reveal] {
+				opacity: 1;
+				transform: none;
+				transition: none;
+			}
+
 			.intro__word {
-				opacity: 0.2;
-				animation: ink linear both;
+				opacity: 0.06;
+				transform: translateY(0.35em);
+				animation: rise linear both;
 				animation-timeline: view();
-				animation-range: cover 15% cover 40%;
+				animation-range: cover 8% cover 48%;
 			}
 
-			.intro__hand path {
-				animation: draw linear both;
-				animation-timeline: --hand;
-			}
+			.intro__hand {
+				.intro__hand-glow {
+					animation: glow linear both;
+					animation-timeline: --intro;
+					animation-range: entry 20% cover 40%;
+				}
 
-			// Zelfde specificiteit als '.intro__hand path', anders wint de shorthand daar.
-			.intro__hand .intro__hand-line {
-				animation-range: entry 0% cover 32%;
-			}
+				.intro__hand-line {
+					animation: draw linear both;
+					animation-timeline: --intro;
+					animation-range: entry 10% cover 35%;
+				}
 
-			.intro__hand .intro__hand-crease {
-				animation-range: cover 30% cover 38%;
-			}
+				.intro__hand-crease {
+					animation: draw linear both;
+					animation-timeline: --intro;
+					animation-range: cover 33% cover 40%;
+				}
 
-			.intro__hand .intro__hand-petal {
-				animation-range: cover 36% cover 46%;
+				.intro__hand-petal {
+					animation: fall linear both;
+					animation-timeline: --intro;
+					animation-range: cover 36% cover 52%;
+				}
+
+				.intro__hand-ripple {
+					animation: ripple linear both;
+					animation-timeline: --intro;
+					animation-range: cover 51% cover 62%;
+				}
+
+				.intro__hand-ripple--late {
+					animation-range: cover 54% cover 66%;
+				}
 			}
 		}
 
-		// Zonder scroll-timelines: één keer tekenen zodra de hand in beeld komt.
+		// Zonder scroll-timelines: één keer afspelen zodra de hand in beeld komt.
 		@supports not (animation-timeline: view()) {
+			:global(.js) .intro__text[data-reveal] {
+				transform: none;
+				transition: opacity 0.3s linear;
+			}
+
+			:global(.js) .intro__word {
+				opacity: 0;
+				transform: translateY(0.35em);
+				transition:
+					opacity 1.2s $ease-out,
+					transform 1.4s $ease-out;
+				transition-delay: calc(var(--i, 0) * 110ms);
+			}
+
+			:global(.js) .intro__text:global(.is-in) .intro__word {
+				opacity: 1;
+				transform: none;
+			}
+
 			.intro__hand:global(.is-in) {
+				.intro__hand-glow {
+					animation: glow 2s $ease-out both;
+				}
+
 				.intro__hand-line {
 					animation: draw 2.4s $ease-in-out 0.2s both;
 				}
@@ -172,15 +272,24 @@ const words = plain(intro.statement).split(' ');
 				}
 
 				.intro__hand-petal {
-					animation: draw 0.7s $ease-out 2.8s both;
+					animation: fall 1.8s $ease-out 2.6s both;
+				}
+
+				.intro__hand-ripple {
+					animation: ripple 1.4s $ease-out 4.2s both;
+				}
+
+				.intro__hand-ripple--late {
+					animation-delay: 4.5s;
 				}
 			}
 		}
 	}
 
-	@keyframes ink {
+	@keyframes rise {
 		to {
 			opacity: 1;
+			transform: none;
 		}
 	}
 
@@ -191,6 +300,54 @@ const words = plain(intro.statement).split(' ');
 
 		to {
 			stroke-dashoffset: 0;
+		}
+	}
+
+	@keyframes glow {
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	// Dwarrelen: heen en weer zwieren terwijl het blaadje zakt, zacht landen.
+	@keyframes fall {
+		0% {
+			opacity: 0;
+			transform: translate(-26px, -78px) rotate(-55deg);
+		}
+
+		20% {
+			opacity: 1;
+		}
+
+		40% {
+			transform: translate(18px, -50px) rotate(30deg);
+		}
+
+		70% {
+			transform: translate(-8px, -18px) rotate(-14deg);
+		}
+
+		100% {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	@keyframes ripple {
+		0% {
+			opacity: 0;
+			transform: scale(0.3);
+		}
+
+		25% {
+			opacity: 0.9;
+		}
+
+		100% {
+			opacity: 0;
+			transform: scale(3.2);
 		}
 	}
 </style>

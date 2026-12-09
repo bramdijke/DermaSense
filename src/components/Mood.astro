@@ -1,0 +1,128 @@
+---
+import { Image } from 'astro:assets';
+import moodImage from '../assets/hero.jpg';
+---
+
+<!-- Grote sfeerafbeelding die tijdens het scrollen groeit tot schermvullend en dan
+     even blijft staan (sticky). Daarna schuift de inhoud uit de slot (de redenen voor
+     een gezonde huid) als een wit vlak over de foto heen. -->
+<div class="mood">
+	<div class="mood__stage">
+		<figure class="mood__frame">
+			<Image
+				src={moodImage}
+				alt="Een klant ligt ontspannen met gesloten ogen op de behandeltafel, toegedekt met een zachte witte handdoek."
+				widths={[640, 960, 1280, 1600, 2000, 2400]}
+				sizes="100vw"
+				class="mood__img"
+				loading="lazy"
+			/>
+		</figure>
+	</div>
+
+	<!-- Zolang deze lege ruimte voorbijscrolt, blijft de foto schermvullend staan. -->
+	<div class="mood__hold" aria-hidden="true"></div>
+
+	<div class="mood__sheet">
+		<slot />
+	</div>
+</div>
+
+<style lang="scss">
+	@use '../styles/variables' as *;
+	@use '../styles/mixins' as *;
+
+	// Wit als de behandelingen erboven: de ronde hoeken van de foto vallen daarin weg.
+	.mood {
+		position: relative;
+		background: $ds-surface;
+		view-timeline-name: --mood;
+	}
+
+	// Blijft bovenin plakken tot het witte vlak eroverheen is geschoven.
+	.mood__stage {
+		position: sticky;
+		top: 0;
+		height: 100svh;
+		view-timeline-name: --mood-stage;
+	}
+
+	.mood__frame {
+		height: 100%;
+		margin: 0;
+		overflow: hidden;
+	}
+
+	// Iets hoger dan het kader, zodat de foto ruimte heeft om te schuiven (parallax).
+	.mood__img {
+		display: block;
+		width: 100%;
+		height: 125%;
+		object-fit: cover;
+		// Gezicht en handdoek in beeld houden, ook in smalle uitsneden.
+		object-position: 38% 45%;
+	}
+
+	.mood__hold {
+		height: 45svh;
+	}
+
+	// Het vlak dat over de foto schuift, met dezelfde ronde bovenrand als de behandelingen.
+	.mood__sheet {
+		position: relative;
+		z-index: 1;
+		background: $ds-surface;
+		border-radius: clamp(2rem, 6vw, 5rem) clamp(2rem, 6vw, 5rem) 0 0;
+		box-shadow: 0 -1.5rem 3rem rgba($ds-ink, 0.12);
+	}
+
+	@include motion {
+		@supports (animation-timeline: view()) {
+			// Groeien: van een afgeronde kaart (gelijk met de inhoud) naar schermvullend,
+			// precies op het moment dat de foto blijft staan.
+			.mood__frame {
+				animation: open linear both;
+				animation-timeline: --mood-stage;
+				animation-range: entry 0% entry 100%;
+			}
+
+			// Tijdens het groeien zoomt de foto iets uit. Zodra hij vaststaat schuift hij
+			// langzaam omhoog terwijl de tekst er op normale snelheid overheen komt: parallax.
+			.mood__img {
+				animation:
+					settle linear both,
+					drift linear both;
+				animation-timeline: --mood-stage, --mood;
+				animation-range:
+					entry 0% entry 100%,
+					contain 0% contain 100%;
+			}
+		}
+	}
+
+	@keyframes open {
+		from {
+			clip-path: inset(12svh var(--edge) 6svh round clamp(1.5rem, 4vw, 3.5rem));
+		}
+
+		to {
+			clip-path: inset(0 0 0 0 round 0);
+		}
+	}
+
+	@keyframes settle {
+		from {
+			scale: 1.25;
+		}
+
+		to {
+			scale: 1;
+		}
+	}
+
+	@keyframes drift {
+		to {
+			translate: 0 -20%;
+		}
+	}
+</style>

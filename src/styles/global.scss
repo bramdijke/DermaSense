@@ -45,6 +45,11 @@ html {
   html { scroll-behavior: auto; }
 }
 
+// Lenis doet het zachte scrollen zelf; de CSS-variant zou ermee in de weg zitten.
+html.lenis {
+  scroll-behavior: auto;
+}
+
 body {
   margin: 0;
   background: $ds-background;

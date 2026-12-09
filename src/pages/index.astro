@@ -3,9 +3,14 @@ import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
 import Intro from '../components/Intro.astro';
 import Treatments from '../components/Treatments.astro';
+import Mood from '../components/Mood.astro';
 import Reasons from '../components/Reasons.astro';
 import Brand from '../components/Brand.astro';
 import About from '../components/About.astro';
+import Parallax from '../components/Parallax.astro';
+// PLACEHOLDER: vervangen door een foto van Marleen aan het werk.
+// Nu: Dominique Rivas, https://unsplash.com/photos/a-woman-getting-a-facial-massage-on-her-face-rWwuf8yKw4Y
+import bandImage from '../assets/placeholder-aan-het-werk.jpg';
 ---
 
 <Layout
@@ -16,7 +21,10 @@ import About from '../components/About.astro';
 	<Hero />
 	<Intro />
 	<Treatments />
-	<Reasons />
+	<Mood>
+		<Reasons />
+	</Mood>
 	<Brand />
+	<Parallax src={bandImage} alt="Handen masseren zacht het gezicht van een klant tijdens een gezichtsbehandeling" focus="55% 0%" />
 	<About />
 </Layout>

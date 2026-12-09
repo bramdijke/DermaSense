@@ -3,26 +3,31 @@ import Accent from './Accent.astro';
 import { reasons } from '../data/site';
 ---
 
+<!-- De drie redenen maken de zin uit de lead af ("…van groot belang, omdat:").
+     Daarom geen kaartjes maar doorlopende, grote regels, elk met een bloemblaadje
+     in een van de drie logokleuren. Desktop: kop blijft links staan, redenen
+     scrollen rechts langs. -->
 <section class="reasons" aria-labelledby="reasons-titel">
-	<div class="container">
+	<div class="container reasons__inner">
 		<div class="reasons__head">
-			<p class="label">Huidgezondheid</p>
 			<h2 id="reasons-titel"><Accent text={reasons.title} /></h2>
 			<p class="reasons__lead">{reasons.lead}</p>
 		</div>
 
-		<ol class="reasons__list">
+		<ul class="reasons__list">
 			{
 				reasons.items.map((item, i) => (
 					<li class="reason" data-reveal style={`--i: ${i}`}>
-						<span class="reason__num" aria-hidden="true">
-							{i + 1}
-						</span>
-						<p>{item}</p>
+						<svg class="reason__petal" viewBox="-13 -36 24 37" aria-hidden="true" focusable="false">
+							<path d="M0 -1C-10 -7 -12 -22 -3 -34C9 -27 10 -12 0 -1Z" />
+						</svg>
+						<p>
+							<Accent text={item} />
+						</p>
 					</li>
 				))
 			}
-		</ol>
+		</ul>
 	</div>
 </section>
 
@@ -31,81 +36,107 @@ import { reasons } from '../data/site';
 	@use '../styles/mixins' as *;
 
 	.reasons {
-		padding-block: 0 var(--section);
+		padding-block: var(--section);
 		background: $ds-surface;
+	}
+
+	.reasons__inner {
+		display: grid;
+		gap: clamp(2.5rem, 6vw, 4rem);
+
+		@include lg {
+			grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+			gap: clamp(3rem, 7vw, 7rem);
+			align-items: start;
+		}
 	}
 
 	.reasons__head {
 		display: grid;
-		gap: 1.25rem;
-		margin-bottom: clamp(3rem, 6vw, 5rem);
-		padding-top: var(--section);
-		border-top: 1px solid rgba($ds-text, 0.08);
+		gap: 1.5rem;
+
+		@include lg {
+			position: sticky;
+			top: 18vh;
+		}
 
 		h2 {
 			@include section-title;
-			max-width: 20ch;
+			font-size: clamp(2.25rem, 1.4rem + 2.6vw, 3.75rem);
 		}
 	}
 
 	.reasons__lead {
-		max-width: 34rem;
+		max-width: 30rem;
 		color: $ds-text-muted;
 		font-size: 1.125rem;
+		text-wrap: pretty;
 	}
 
+	// Lijst van uitspraken: lijn erboven, eronder en ertussen.
 	.reasons__list {
 		list-style: none;
 		padding: 0;
 		margin: 0;
-		display: grid;
-		gap: 2.5rem;
-
-		@include md {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-			gap: 0;
-		}
+		border-bottom: 1px solid rgba($ds-text, 0.14);
 	}
 
 	.reason {
 		display: grid;
-		align-content: start;
-		gap: 1.25rem;
-
-		// Naast elkaar, gescheiden door een dunne verticale lijn.
-		@include md {
-			padding-inline: clamp(1.5rem, 3vw, 3rem);
-
-			&:first-child { padding-left: 0; }
-			&:last-child { padding-right: 0; }
-
-			& + & {
-				border-left: 1px solid rgba($ds-text, 0.12);
-			}
-		}
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: clamp(1rem, 2.5vw, 2rem);
+		align-items: start;
+		padding-block: clamp(1.75rem, 1.25rem + 2vw, 3rem);
+		border-top: 1px solid rgba($ds-text, 0.14);
 
 		p {
-			max-width: 20rem;
+			max-width: 22ch;
 			font-family: $ds-font-heading;
-			font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
-			line-height: 1.25;
+			font-size: clamp(1.625rem, 1.15rem + 1.8vw, 2.75rem);
+			line-height: 1.12;
+			letter-spacing: -0.025em;
+			color: $ds-text;
+			text-wrap: balance;
+		}
+
+		// Kernwoord in de kleur van het eigen blaadje (zoals de andere accenten op de site).
+		:global(.accent) {
+			color: var(--reason-ink);
 		}
 	}
 
-	.reason__num {
-		display: grid;
-		place-items: center;
-		width: 4.5rem;
-		height: 4.5rem;
-		background: $ds-sage-soft;
-		color: $ds-primary;
-		@include accent;
-		font-size: 2rem;
-		@include petal;
+	// Bloemblaadjes in de drie logokleuren, elk iets anders gedraaid,
+	// alsof ze los op de pagina zijn gevallen.
+	.reason__petal {
+		width: clamp(1.1rem, 0.9rem + 0.8vw, 1.6rem);
+		height: auto;
+		margin-top: 0.35em;
+		fill: var(--reason-petal);
+		rotate: var(--reason-turn);
+		transition: rotate 0.8s $ease-out;
+	}
 
-		.reason:nth-child(2) & {
-			background: $ds-peach-soft;
-			color: $ds-orange-text;
+	.reason:nth-child(1) {
+		--reason-petal: #{$ds-leaf-green};
+		--reason-ink: #{$ds-primary};
+		--reason-turn: -18deg;
+	}
+
+	.reason:nth-child(2) {
+		--reason-petal: #{$ds-blossom-orange};
+		--reason-ink: #{$ds-orange-text};
+		--reason-turn: 14deg;
+	}
+
+	.reason:nth-child(3) {
+		--reason-petal: #{$ds-sage};
+		--reason-ink: #{$ds-primary-strong};
+		--reason-turn: -6deg;
+	}
+
+	@include hover {
+		.reason:hover .reason__petal {
+			rotate: calc(var(--reason-turn) + 24deg);
 		}
 	}
 </style>

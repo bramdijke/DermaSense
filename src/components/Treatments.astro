@@ -1,9 +1,17 @@
 ---
-import WhatsappIcon from './WhatsappIcon.astro';
-import { contact, treatments, treatmentsIntro } from '../data/site';
+import { contact, treatmentGroups, treatmentsIntro } from '../data/site';
+
+// Nummering loopt door over de groepen heen: 01–03 huid, 04–05 pedicure.
+let n = 0;
+const groups = treatmentGroups.map((g) => ({
+	...g,
+	items: g.items.map((t) => ({ ...t, num: String(++n).padStart(2, '0') })),
+}));
 ---
 
-<!-- Alle behandelingen als gelijke kaartjes in de vorm van een blaadje, naast elkaar. -->
+<!-- Behandelingen als rustige, compacte prijslijst in groepen (Huidverzorging,
+     Pedicure): één regel per behandeling, gescheiden door lijnen. Op mobiel
+     stapelt elke regel. -->
 <section class="treatments" id="behandelingen" aria-labelledby="behandelingen-titel">
 	<div class="container">
 		<header class="treatments__head">
@@ -14,41 +22,57 @@ import { contact, treatments, treatmentsIntro } from '../data/site';
 			</div>
 		</header>
 
-		<ul class="treatments__grid">
-			{
-				treatments.map((t, i) => (
-					<li class="card" data-reveal style={`--i: ${i}`}>
-						<h3 class="card__name">{t.name}</h3>
-						{t.subtitle && <p class="card__subtitle">{t.subtitle}</p>}
-						<p class="card__desc">{t.description}</p>
-						{t.note && <p class="card__note">{t.note}</p>}
-						{(t.duration || t.price) && (
-							<div class="card__foot">
-								<dl class="card__meta">
-									{t.duration && (
-										<div>
-											<dt>Duur</dt>
-											<dd>{t.duration}</dd>
-										</div>
-									)}
-									{t.price && (
-										<div class="card__price">
-											<dt>Prijs</dt>
-											<dd>{t.price}</dd>
-										</div>
-									)}
-								</dl>
-							</div>
-						)}
-					</li>
-				))
-			}
-		</ul>
+		{
+			groups.map((group) => (
+				<div class="treatments__group">
+					<p class="label treatments__label" id={`groep-${group.label.toLowerCase()}`}>
+						{group.label}
+					</p>
+					<ol class="treatments__list" aria-labelledby={`groep-${group.label.toLowerCase()}`}>
+					{
+						group.items.map((t, i) => (
+							<li class="item" data-reveal style={`--i: ${i}`}>
+								<span class="item__num" aria-hidden="true">
+									{t.num}
+								</span>
+
+								<div class="item__title">
+									<h3 class="item__name">{t.name}</h3>
+									{t.subtitle && <p class="item__subtitle">{t.subtitle}</p>}
+								</div>
+
+								<div class="item__body">
+									<p class="item__desc">{t.description}</p>
+									{t.note && <p class="item__note">{t.note}</p>}
+								</div>
+
+								{(t.duration || t.price) && (
+									<dl class="item__meta">
+										{t.duration && (
+											<div>
+												<dt class="visually-hidden">Duur</dt>
+												<dd class="item__duration">{t.duration}</dd>
+											</div>
+										)}
+										{t.price && (
+											<div>
+												<dt class="visually-hidden">Prijs</dt>
+												<dd class="item__price">{t.price}</dd>
+											</div>
+										)}
+									</dl>
+								)}
+							</li>
+						))
+					}
+					</ol>
+				</div>
+			))
+		}
 
 		<div class="treatments__cta" data-reveal>
 			<p>{contact.hours}</p>
 			<a href={contact.whatsappHref} class="button" target="_blank" rel="noopener">
-				<WhatsappIcon class="treatments__wa" />
 				{treatmentsIntro.cta}
 				<span class="visually-hidden"> via WhatsApp (opent in een nieuw venster)</span>
 			</a>
@@ -60,10 +84,6 @@ import { contact, treatments, treatmentsIntro } from '../data/site';
 	@use '../styles/variables' as *;
 	@use '../styles/mixins' as *;
 
-	// Bladvorm: grote ronding rechtsboven en linksonder, bijna scherp in de andere twee hoeken.
-	$leaf-r: clamp(3.5rem, 2rem + 4vw, 6rem);
-	$leaf-tip: 6px;
-
 	.treatments {
 		padding-block: var(--section);
 		background: $ds-surface;
@@ -74,12 +94,12 @@ import { contact, treatments, treatmentsIntro } from '../data/site';
 	// Kop: titel links, ondertitel en lead rechts.
 	.treatments__head {
 		display: grid;
-		gap: 1.5rem;
-		margin-bottom: clamp(3rem, 2rem + 4vw, 5rem);
+		gap: 1.25rem;
+		margin-bottom: clamp(2.5rem, 2rem + 3vw, 4.5rem);
 
 		@include lg {
-			grid-template-columns: 1fr 1fr;
-			gap: clamp(3rem, 6vw, 7rem);
+			grid-template-columns: minmax(0, 1fr) 30rem;
+			gap: clamp(3rem, 8vw, 7rem);
 			align-items: end;
 		}
 
@@ -90,14 +110,14 @@ import { contact, treatments, treatmentsIntro } from '../data/site';
 
 	.treatments__intro {
 		display: grid;
-		gap: 1rem;
+		gap: 0.75rem;
 		max-width: 30rem;
 	}
 
 	.treatments__sub {
 		text-wrap: balance;
 		@include accent;
-		font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+		font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
 		line-height: 1.3;
 		color: $ds-orange-text;
 	}
@@ -106,118 +126,156 @@ import { contact, treatments, treatmentsIntro } from '../data/site';
 		color: $ds-text-muted;
 	}
 
-	// Zoveel kaartjes naast elkaar als er passen: drie op desktop, één op mobiel.
-	.treatments__grid {
+	// Groepen: label, daaronder de lijst. Lucht tussen de groepen.
+	.treatments__group {
+		display: grid;
+		gap: 0.75rem;
+		padding-top: 1.5rem;
+
+		@include lg {
+			gap: 1.25rem;
+		}
+
+		& + & {
+			margin-top: clamp(0.5rem, 3vw, 3rem);
+		}
+	}
+
+	// De lijst: lichte lijn boven, duidelijkere lijnen tussen en onder de regels.
+	.treatments__list {
 		list-style: none;
 		padding: 0;
 		margin: 0;
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-		gap: clamp(1rem, 0.5rem + 1.5vw, 1.75rem);
+		border-top: 1px solid rgba($ds-text, 0.12);
 	}
 
-	.card {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		padding: clamp(2rem, 1.5rem + 1.5vw, 2.75rem);
-		background: $ds-sage-soft;
-		border-radius: $leaf-tip $leaf-r $leaf-tip $leaf-r;
-		transition:
-			transform 0.6s $ease-out,
-			border-radius 0.6s $ease-out;
+	// Mobiel: nummer + titel op één rij, daaronder tekst en duur/prijs.
+	// Desktop: vier kolommen, alles op één regel.
+	.item {
+		position: relative;
+		display: grid;
+		grid-template-columns: 2.25rem 1fr;
+		gap: 0.75rem 1rem;
+		padding: clamp(1.5rem, 1.25rem + 0.8vw, 2rem) 0;
+		border-bottom: 1px solid rgba($ds-text, 0.55);
 
-		// Bij hover draait het blaadje subtiel om: de ronde hoeken wisselen.
+		// Groene lijn die bij hover van links over de onderrand groeit.
+		&::after {
+			content: '';
+			position: absolute;
+			left: 0;
+			right: 0;
+			bottom: -1px;
+			height: 1px;
+			background: $ds-primary;
+			transform: scaleX(0);
+			transform-origin: left;
+			transition: transform 0.7s $ease-out;
+		}
+
+		@include lg {
+			grid-template-columns: 3rem minmax(0, 26.25rem) minmax(0, 1fr) 10rem;
+			gap: 2.5rem;
+			align-items: start;
+		}
+
 		@include hover {
-			&:hover {
-				transform: translateY(-4px);
-				border-radius: $leaf-r $leaf-tip $leaf-r $leaf-tip;
+			&:hover::after {
+				transform: scaleX(1);
+			}
+
+			&:hover .item__name {
+				transform: translateX(0.35rem);
 			}
 		}
 	}
 
-	.card__name {
-		font-family: $ds-font-heading;
-		font-weight: 400;
-		font-size: clamp(2rem, 1.6rem + 1.2vw, 2.75rem);
-		line-height: 1.05;
-		letter-spacing: -0.025em;
-		color: $ds-text;
+	.item__num {
+		padding-top: 0.4em;
+		font-size: 0.8125rem;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0.08em;
+		color: $ds-text-muted;
 	}
 
-	.card__subtitle {
-		margin-top: 0.5rem;
-		@include accent;
-		font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
-		line-height: 1.3;
+	.item__name {
+		font-family: $ds-font-heading;
+		font-weight: 400;
+		font-size: clamp(1.5rem, 1.3rem + 0.7vw, 2rem);
+		line-height: 1.1;
+		letter-spacing: -0.02em;
+		color: $ds-text;
+		transition: transform 0.6s $ease-out;
+	}
+
+	.item__subtitle {
+		margin-top: 0.3rem;
+		font-size: 0.9375rem;
+		line-height: 1.4;
 		color: $ds-primary-strong;
 		text-wrap: balance;
 	}
 
-	.card__desc {
-		margin-top: 1.25rem;
+	// Mobiel springt de tekst in, gelijk met de titel.
+	.item__body,
+	.item__meta {
+		grid-column: 2;
+
+		@include lg {
+			grid-column: auto;
+		}
+	}
+
+	.item__desc {
 		color: $ds-text-muted;
 		text-wrap: pretty;
+		max-width: 34rem;
 	}
 
-	.card__note {
-		margin-top: 1rem;
-		padding: 0.35rem 0.85rem;
-		border-radius: $ds-radius-md;
-		background: $ds-surface;
+	.item__note {
+		display: inline-block;
+		margin-top: 0.75rem;
+		padding: 0.2rem 0.7rem;
+		border: 1px solid $ds-primary;
+		border-radius: $ds-radius-pill;
 		color: $ds-primary-strong;
-		font-size: 0.875rem;
-		font-weight: 700;
-		line-height: 1.4;
+		font-size: 0.8125rem;
+		line-height: 1.5;
 	}
 
-	// Duur en prijs onderaan, in alle kaartjes op dezelfde hoogte.
-	.card__foot {
-		width: 100%;
-		margin-top: auto;
-		padding-top: 2rem;
-	}
-
-	.card__meta {
+	// Duur en prijs: mobiel naast elkaar onder de tekst, desktop rechts uitgelijnd.
+	.item__meta {
 		display: flex;
-		justify-content: space-between;
-		gap: 1.5rem;
+		align-items: baseline;
+		gap: 1.25rem;
 		margin: 0;
-		padding-top: 1.25rem;
-		border-top: 1px solid rgba($ds-text, 0.14);
 
-		// Labels bovenaan op één lijn, waarden onderaan op één lijn.
-		> div {
-			display: grid;
-			grid-template-rows: auto 1fr;
-			gap: 0.2rem;
-		}
-
-		dt {
-			font-size: 0.75rem;
-			font-weight: 700;
-			letter-spacing: 0.1em;
-			text-transform: uppercase;
-			color: $ds-text-muted;
+		@include lg {
+			flex-direction: column;
+			align-items: flex-end;
+			gap: 0.25rem;
+			margin: 0;
+			text-align: right;
 		}
 
 		dd {
-			align-self: end;
 			margin: 0;
 			white-space: nowrap;
 		}
 	}
 
-	.card__price {
-		text-align: right;
+	.item__duration {
+		font-size: 0.8125rem;
+		line-height: 1.5;
+		color: $ds-text-muted;
+	}
 
-		dd {
-			font-family: $ds-font-heading;
-			font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
-			line-height: 1.1;
-			color: $ds-primary-strong;
-			font-variant-numeric: tabular-nums;
-		}
+	.item__price {
+		font-family: $ds-font-heading;
+		font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+		line-height: 1.1;
+		color: $ds-text;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.treatments__cta {
@@ -226,15 +284,21 @@ import { contact, treatments, treatmentsIntro } from '../data/site';
 		align-items: center;
 		justify-content: space-between;
 		gap: 1.25rem 2rem;
-		margin-top: clamp(2.5rem, 2rem + 2vw, 4rem);
+		margin-top: clamp(1.5rem, 1rem + 2vw, 3rem);
 
 		p {
 			color: $ds-text-muted;
+
+			@media (max-width: 759px) {
+				font-size: 0.9375rem;
+			}
 		}
 	}
 
-	.treatments__cta :global(.treatments__wa) {
-		width: 1.15rem;
-		height: 1.15rem;
+	@media (prefers-reduced-motion: reduce) {
+		.item::after,
+		.item__name {
+			transition: none;
+		}
 	}
 </style>
