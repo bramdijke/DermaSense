@@ -46,13 +46,41 @@ export type Treatment = {
   name: string;
   /** Eén korte regel voor de kaart. */
   short: string;
+  /** Prijzen: per duur een regel. */
+  prices: { label?: string; price: string }[];
+  /** Kleine toelichting onder de prijs. */
+  priceNote?: string;
 };
 
 export const treatments: Treatment[] = [
-  { slug: 'gezichtsbehandeling', name: 'Gezichtsbehandeling', short: 'Verzorgend en huidverbeterend, met advies op maat.' },
-  { slug: 'anti-stress-massage', name: 'Anti-stress massage', short: 'Een reset voor je zenuwstelsel.' },
-  { slug: 'body-sugaring', name: 'Body Sugaring', short: 'Mild en pijnloos ontharen met suikerpasta.' },
-  { slug: 'pedicure', name: 'Pedicure', short: 'Alleen de voetzorg die nodig is.' },
+  {
+    slug: 'gezichtsbehandeling',
+    name: 'Gezichtsbehandeling',
+    short: 'Verzorgend en huidverbeterend, met advies op maat.',
+    prices: [{ label: '60 min.', price: '€ 75,-' }],
+  },
+  {
+    slug: 'anti-stress-massage',
+    name: 'Anti-stress massage',
+    short: 'Een reset voor je zenuwstelsel.',
+    prices: [
+      { label: '30 min.', price: '€ 45,-' },
+      { label: '45 min.', price: '€ 60,-' },
+    ],
+  },
+  {
+    slug: 'body-sugaring',
+    name: 'Body Sugaring',
+    short: 'Mild en pijnloos ontharen met suikerpasta.',
+    prices: [{ price: 'vanaf € 15,-' }],
+    priceNote: 'In combinatie met een behandeling',
+  },
+  {
+    slug: 'pedicure',
+    name: 'Pedicure',
+    short: 'Alleen de voetzorg die nodig is.',
+    prices: [{ label: 'max. 45 min.', price: '€ 45,-' }],
+  },
 ];
 
 // Praktisch: komt terug bij contact.

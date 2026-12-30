@@ -96,7 +96,12 @@ const { over = false } = Astro.props;
 
 			if (open) {
 				// De kaart krimpt vanaf de plek waar je nu bent op de pagina.
+				// Direct toepassen, zonder overgang: anders animeert de afknipping (clip-path)
+				// alsnog vanaf de top van de pagina naar de scrollpositie.
+				page.style.transition = 'none';
 				root.style.setProperty('--scroll-y', `${window.scrollY}px`);
+				void page.offsetHeight;
+				page.style.transition = '';
 				menu.hidden = false;
 				header.classList.remove('is-hidden');
 				page.inert = true;
@@ -109,7 +114,10 @@ const { over = false } = Astro.props;
 				// Pas verbergen als de kaart terug is.
 				closeTimer = window.setTimeout(() => {
 					menu.hidden = true;
+					page.style.transition = 'none';
 					root.style.removeProperty('--scroll-y');
+					void page.offsetHeight;
+					page.style.transition = '';
 				}, reduced.matches ? 0 : 700);
 			}
 		};

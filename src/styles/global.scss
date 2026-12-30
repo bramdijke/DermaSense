@@ -107,7 +107,10 @@ a {
   background: $ds-background;
   transform-origin: 0 calc(var(--scroll-y, 0px) + var(--header-h));
   // Zelfde vorm als in de open stand, zodat de hoeken mee kunnen animeren.
-  clip-path: inset(0 0 0 0 round 0);
+  // Zolang het menu opent of sluit staat --scroll-y (de header zet hem), en begint de
+  // afknipping al op de huidige scrollpositie. Zo animeert alleen de laatste stap
+  // (de hoogte van de header) en niet de hele afstand vanaf de top van de pagina.
+  clip-path: inset(var(--scroll-y, 0px) 0 0 0 round 0);
   transition:
     transform 0.7s $ease-in-out,
     clip-path 0.7s $ease-in-out;

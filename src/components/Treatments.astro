@@ -32,7 +32,20 @@ import { treatmentImages } from '../data/treatment-images';
 									/>
 								</div>
 								<div class="tcard__body">
-									<h3 class="tcard__name">{t.name}</h3>
+									<div class="tcard__head">
+										<h3 class="tcard__name">{t.name}</h3>
+										<div class="tcard__price">
+											<dl class="tcard__prices">
+												{t.prices.map((p) => (
+													<div>
+														{p.label ? <dt>{p.label}</dt> : <dt class="visually-hidden">Prijs</dt>}
+														<dd>{p.price}</dd>
+													</div>
+												))}
+											</dl>
+											{t.priceNote && <p class="tcard__note">{t.priceNote}</p>}
+										</div>
+									</div>
 									<p class="tcard__short">{t.short}</p>
 								</div>
 							</div>
@@ -122,6 +135,61 @@ import { treatmentImages } from '../data/treatment-images';
 
 	.tcard__short {
 		font-size: 1.125rem;
+		color: $ds-text-muted;
+	}
+
+	// Titel links, prijzen rechts op dezelfde regel. Past het niet naast elkaar
+	// (smal scherm, lange naam), dan schuiven de prijzen eronder.
+	.tcard__head {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 0.25rem 1.5rem;
+		width: 100%;
+	}
+
+	.tcard__price {
+		display: grid;
+		justify-items: end;
+		gap: 0.2rem;
+		margin-left: auto;
+	}
+
+	// Het bedrag in groen, met de details (duur) heel klein erna.
+	.tcard__prices {
+		display: grid;
+		gap: 0.2rem;
+		margin: 0;
+
+		div {
+			display: flex;
+			justify-content: flex-end;
+			align-items: baseline;
+			gap: 0.5rem;
+		}
+
+		dd {
+			order: 1;
+			margin: 0;
+			font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+			font-weight: 600;
+			line-height: 1.2;
+			color: $ds-primary;
+			font-variant-numeric: tabular-nums;
+			white-space: nowrap;
+		}
+
+		dt {
+			order: 2;
+			font-size: 0.8125rem;
+			color: $ds-text-muted;
+		}
+	}
+
+	.tcard__note {
+		font-size: 0.8125rem;
+		text-align: right;
 		color: $ds-text-muted;
 	}
 

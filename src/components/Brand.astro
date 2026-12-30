@@ -4,9 +4,26 @@ import { brand } from '../data/site';
 import { plain } from '../utils/accent';
 import Title from './Title.astro';
 import logo from '../assets/dr-baumann-logo.svg';
-// PLACEHOLDER: eigen foto van de producten. Nu: ibnu ihza via Unsplash
-// (https://unsplash.com/photos/V0nUU1RSQOE).
-import photo from '../assets/baumann/texturen.jpg';
+// PLACEHOLDER: eigen foto van de Dr. Baumann-producten. Nu: Ela De Pure via Unsplash
+// (https://unsplash.com/photos/tWxfxTvvH8g). Let op: op de flesjes staan merknamen van
+// andere merken; vervangen zodra er een eigen foto is.
+import photo from '../assets/baumann/serums-plank.jpg';
+
+// Eén lijn-icoon per kenmerk, in dezelfde volgorde als brand.skinIdent.
+const icons = [
+	// Huididentiek: een druppel met een kleine druppel erin.
+	'<path d="M16 4c5 6 8 10.5 8 14.5a8 8 0 0 1-16 0C8 14.5 11 10 16 4Z"/><path d="M13 19.5a3 3 0 0 0 3 3"/>',
+	// Zonder parfum en conserveerstoffen: een flesje, doorgestreept.
+	'<path d="M13 5h6M14 5v4M18 5v4M11 13a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1Z"/><path d="M5 5l22 22"/>',
+	// Zonder allergenen: een schild met een vinkje.
+	'<path d="M16 4l10 4v7c0 6.5-4.3 11-10 13C10.3 26 6 21.5 6 15V8Z"/><path d="M11.5 16l3 3 6-6.5"/>',
+	// Zonder minerale olie: een oliedruppel, doorgestreept.
+	'<path d="M16 6c4 5 6.5 8.5 6.5 11.5a6.5 6.5 0 0 1-13 0C9.5 14.5 12 11 16 6Z"/><path d="M5 5l22 22"/>',
+	// Vegan en PETA: een blad.
+	'<path d="M7 25C7 13 14 7 26 6c0 12-6 19-17 19Z"/><path d="M7 25 18 14"/>',
+	// Zonder microplastics: korreltjes, doorgestreept.
+	'<circle cx="11" cy="11" r="2.5"/><circle cx="21" cy="12" r="2"/><circle cx="12" cy="21" r="2"/><circle cx="21.5" cy="21.5" r="2.5"/><path d="M5 5l22 22"/>',
+];
 
 // Blaadjes in de kleuren van het logo rond de kaart (decoratief).
 // x/y = positie ten opzichte van de kaart (in %), size in rem.
@@ -19,82 +36,87 @@ const leaves = [
 ---
 
 <!-- Grote productfoto over de volle breedte, met een lichte kaart ervoor: logo, kop,
-     de boodschap (ook voor de gevoelige huid), de zes kenmerken en een knop.
-     Mobiel staat de kaart onder de foto en schuift er een stukje overheen. -->
+     de boodschap (ook voor de gevoelige huid). Mobiel staat de kaart onder de foto en
+     schuift er een stukje overheen. Daaronder, over de volle breedte, de zes kenmerken
+     als cirkels met icoon. -->
 <section class="brand" id="dr-baumann" aria-labelledby="dr-baumann-titel">
-	<figure class="brand__photo">
-		<Image
-			src={photo}
-			alt="Drie schaaltjes met crème, serum en olie naast elkaar"
-			widths={[640, 960, 1280, 1600]}
-			sizes="100vw"
-			loading="lazy"
-		/>
-	</figure>
+	<div class="brand__stage">
+		<figure class="brand__photo">
+			<Image
+				src={photo}
+				alt="Serumflesjes met pipet op een plank, naast een lamp en een vaas met bloesem"
+				widths={[640, 960, 1280, 1600]}
+				sizes="100vw"
+				loading="lazy"
+			/>
+		</figure>
 
-	<div class="brand__holder">
-		<div class="brand__card">
-			<div class="brand__leaves" aria-hidden="true">
-				{
-					leaves.map((l) => (
-						<span
-							class:list={['brand__leaf', `brand__leaf--${l.kind}`]}
-							style={`--x:${l.x}%;--y:${l.y}%;--size:${l.size}rem;--tilt:${l.tilt}deg;--dur:${l.dur}s;--delay:${l.delay}s;color:${l.color}`}
-						>
-							{l.kind === 'leaf' ? (
-								<svg viewBox="0 0 40 40">
-									<path d="M20 2C7 11 5 27 20 38C35 27 33 11 20 2Z" />
-									<path class="brand__vein" d="M20 7V35M20 17l-5-4M20 17l5-4M20 25l-6-4M20 25l6-4" />
-								</svg>
-							) : (
-								<svg viewBox="0 0 40 40">
-									<path d="M20 3C34 5 38 22 20 37C2 22 6 5 20 3Z" />
-								</svg>
-							)}
-						</span>
-					))
-				}
+		<div class="brand__holder">
+			<div class="brand__card">
+				<div class="brand__leaves" aria-hidden="true">
+					{
+						leaves.map((l) => (
+							<span
+								class:list={['brand__leaf', `brand__leaf--${l.kind}`]}
+								style={`--x:${l.x}%;--y:${l.y}%;--size:${l.size}rem;--tilt:${l.tilt}deg;--dur:${l.dur}s;--delay:${l.delay}s;color:${l.color}`}
+							>
+								{l.kind === 'leaf' ? (
+									<svg viewBox="0 0 40 40">
+										<path d="M20 2C7 11 5 27 20 38C35 27 33 11 20 2Z" />
+										<path class="brand__vein" d="M20 7V35M20 17l-5-4M20 17l5-4M20 25l-6-4M20 25l6-4" />
+									</svg>
+								) : (
+									<svg viewBox="0 0 40 40">
+										<path d="M20 3C34 5 38 22 20 37C2 22 6 5 20 3Z" />
+									</svg>
+								)}
+							</span>
+						))
+					}
+				</div>
+
+				<img class="brand__logo" src={logo.src} width={logo.width} height={logo.height} alt="Dr. Baumann" loading="lazy" />
+
+				<Title id="dr-baumann-titel" lines={brand.title} />
+
+				<p class="brand__lead" data-reveal>{brand.body}</p>
+				<p class="brand__tagline" data-reveal style="--i: 1">{plain(brand.tagline)}.</p>
 			</div>
-
-			<img class="brand__logo" src={logo.src} width={logo.width} height={logo.height} alt="Dr. Baumann" loading="lazy" />
-
-			<Title id="dr-baumann-titel" lines={brand.title} />
-
-			<p class="brand__lead" data-reveal>{brand.body}</p>
-			<p class="brand__tagline" data-reveal style="--i: 1">{plain(brand.tagline)}.</p>
-
-			<ul class="brand__list" aria-label="Kenmerken van de producten">
-				{
-					brand.skinIdent.map((item, i) => (
-						<li data-reveal style={`--i: ${i}`}>
-							<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-								<circle cx="10" cy="10" r="8.75" />
-								<path d="M6.25 10.25 8.75 12.75 13.75 7.25" />
-							</svg>
-							{item}
-						</li>
-					))
-				}
-			</ul>
 		</div>
 	</div>
+
+	<ul class="container brand__benefits" aria-label="Kenmerken van de producten">
+		{
+			brand.skinIdent.map((item, i) => (
+				<li data-reveal style={`--i: ${i}`}>
+					<span class="brand__icon">
+						<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false" set:html={icons[i]} />
+					</span>
+					{item}
+				</li>
+			))
+		}
+	</ul>
 </section>
 
 <style lang="scss">
 	@use '../styles/variables' as *;
 	@use '../styles/mixins' as *;
 
+	// Wit, net als de sectie erboven: de kenmerken staan op een rustige witte strook.
 	.brand {
-		@include organic-edge($ds-sage-soft);
-		display: grid;
-		background: $ds-sage-soft;
+		@include organic-edge($ds-surface);
+		background: $ds-surface;
 		padding-bottom: var(--section);
 		overflow-x: clip;
+	}
 
-		// Desktop: foto en kaart op dezelfde plek, de kaart links op de foto.
+	// Desktop: foto en kaart op dezelfde plek, de kaart links op de foto.
+	.brand__stage {
+		display: grid;
+
 		@include lg {
 			grid-template-areas: 'stage';
-			padding-bottom: 0;
 
 			> * {
 				grid-area: stage;
@@ -112,6 +134,7 @@ const leaves = [
 		}
 
 		@include lg {
+			position: relative;
 			aspect-ratio: auto;
 			min-height: min(100svh, 56rem);
 		}
@@ -120,8 +143,15 @@ const leaves = [
 			width: 100%;
 			height: 100%;
 			object-fit: cover;
-			// De schaaltjes rechts in beeld, zodat ze naast de kaart vallen.
-			object-position: 70% 50%;
+			// De flesjes op de plank in beeld houden.
+			object-position: 50% 58%;
+
+			// Desktop: de foto vult het kader zonder zelf de hoogte te bepalen
+			// (hij is vierkant); de kaart en de minimale hoogte bepalen die.
+			@include lg {
+				position: absolute;
+				inset: 0;
+			}
 		}
 	}
 
@@ -171,36 +201,51 @@ const leaves = [
 		color: $ds-text-muted;
 	}
 
-	// Kenmerken: twee kolommen op brede schermen, elk met een vinkje.
-	.brand__list {
+	// Kenmerken onder de foto, over de volle breedte: zachtgroene cirkels met een
+	// lijn-icoon, het label gecentreerd eronder. Mobiel 2 per rij, tablet 3, desktop 6.
+	.brand__benefits {
 		display: grid;
-		gap: 0.75rem 1.75rem;
-		width: 100%;
-		margin: 0.25rem 0 0.75rem;
-		padding: 1.25rem 0 0;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 2.5rem 1.5rem;
+		margin-top: clamp(3.5rem, 2rem + 5vw, 6rem);
+		padding: 0;
 		list-style: none;
-		border-top: 1px solid rgba($ds-primary, 0.2);
-		font-size: 0.9375em;
 
 		@include md {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		@include lg {
+			grid-template-columns: repeat(6, minmax(0, 1fr));
 		}
 
 		li {
-			display: flex;
-			align-items: flex-start;
-			gap: 0.65rem;
-			line-height: 1.45;
+			display: grid;
+			justify-items: center;
+			align-content: start;
+			gap: 1rem;
+			font-size: 0.9375rem;
+			line-height: 1.4;
+			text-align: center;
+			text-wrap: balance;
+			color: $ds-text;
 		}
+	}
+
+	.brand__icon {
+		display: grid;
+		place-items: center;
+		width: clamp(5.5rem, 4.5rem + 2vw, 6.5rem);
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: $ds-sage-soft;
 
 		svg {
-			flex: none;
-			width: 1.2rem;
-			height: 1.2rem;
-			margin-top: 0.1rem;
+			width: 42%;
+			height: 42%;
 			fill: none;
 			stroke: $ds-primary;
-			stroke-width: 1.4;
+			stroke-width: 1.5;
 			stroke-linecap: round;
 			stroke-linejoin: round;
 		}
