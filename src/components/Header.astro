@@ -36,7 +36,7 @@ const { over = false } = Astro.props;
 			<span>Menu</span>
 		</button>
 
-		<a href="/" class="header__logo">
+		<a href={import.meta.env.BASE_URL} class="header__logo">
 			<Image src={logo} alt="DermaSense, met gevoel voor de huid. Naar de homepage" widths={[150, 190, 300, 380, 570]} sizes="(min-width: 760px) 190px, 150px" loading="eager" />
 			<!-- Witte versie voor het open menu: de bladeren blijven als lijnen zichtbaar. -->
 			<Image class="header__logo-white" src={logoWhite} alt="" widths={[150, 190, 300, 380, 570]} sizes="(min-width: 760px) 190px, 150px" loading="eager" aria-hidden="true" />

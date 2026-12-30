@@ -3,6 +3,9 @@ import { defineConfig, fontProviders } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
+	// GitHub Pages: de site staat op https://bramdijke.github.io/DermaSense/.
+	site: 'https://bramdijke.github.io',
+	base: '/DermaSense',
 	vite: {
 		build: {
 			// De CSS-minifier voegt `animation` en `animation-timeline` samen tot één

@@ -1,0 +1,39 @@
+# Bouwt de Astro-site en zet hem op GitHub Pages bij elke push naar main.
+# Zet in Settings → Pages de bron ("Source") op "GitHub Actions".
+name: Deploy naar GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+      - name: Bouwen met Astro
+        uses: withastro/action@v5
+        with:
+          node-version: 24
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Naar GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
