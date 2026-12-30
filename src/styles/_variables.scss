@@ -1,5 +1,5 @@
 // DermaSense brand styles, v0.1
-// Fonts: https://www.fontshare.com/fonts/zodiak and https://fonts.google.com/specimen/Inter
+// Fonts: https://fonts.google.com/specimen/Bitter and https://fonts.google.com/specimen/Hanken+Grotesk (beide OFL: gratis, ook commercieel)
 //
 // Sass-variabelen. Deze partial geeft zelf geen CSS-uitvoer, dus je kunt hem
 // overal veilig gebruiken met: @use "../styles/variables" as *;
@@ -35,12 +35,11 @@ $ds-ink: #1D2A1B;
 // Typography
 // Fonts komen uit de Astro Fonts API (astro.config.mjs), inclusief
 // metriek-gecorrigeerde fallbacks.
-// Koppen: Zodiak (serif). Lopende tekst: Inter. Accentwoorden in een kop
-// (in de data gemarkeerd met *sterretjes*) krijgen alleen een kleur.
-$ds-font-heading: var(--font-zodiak), Georgia, serif;
-$ds-font-body: var(--font-inter), system-ui, sans-serif;
-// Accentwoorden blijven in Zodiak: geen fontwissel midden in een zin.
-$ds-font-accent: $ds-font-heading;
+// Serifkoppen: Bitter. Lopende tekst: Hanken Grotesk. Accentwoorden in een
+// kop (in de data gemarkeerd met *sterretjes*) staan in Bitter Italic.
+$ds-font-heading: var(--font-serif), Georgia, serif;
+$ds-font-body: var(--font-sans), system-ui, sans-serif;
+$ds-font-accent: var(--font-serif), Georgia, serif;
 
 // Shapes
 $ds-radius-sm: 6px;

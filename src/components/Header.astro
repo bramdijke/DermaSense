@@ -1,21 +1,25 @@
 ---
+import { Image } from 'astro:assets';
+import logo from '../assets/dermasense-logo-text.png';
+import logoWhite from '../assets/dermasense-logo-text-white.png';
 import { contact } from '../data/site';
 
-// Grote links in het menu, en daaronder een paar kleine.
+// One-pager: het menu springt naar de secties op de pagina, in dezelfde volgorde.
+// Daaronder een paar kleine links.
 const links = [
-	{ href: '/#behandelingen', label: 'Behandelingen' },
-	{ href: '/dr-baumann', label: 'Dr. Baumann', noTranslate: true },
-	{ href: '/over-mij', label: 'Over mij' },
-	{ href: '/#contact', label: 'Contact' },
+	{ href: '#werkwijze', label: 'Werkwijze' },
+	{ href: '#behandelingen', label: 'Behandelingen' },
+	{ href: '#specialisaties', label: 'Advies & preventie' },
+	{ href: '#dr-baumann', label: 'Dr. Baumann', noTranslate: true },
+	{ href: '#over-mij', label: 'Over mij' },
+	{ href: '#contact', label: 'Contact' },
 ];
 
 const small = [
-	{ href: '/', label: 'Home' },
+	{ href: '#top', label: 'Naar boven' },
 	{ href: contact.phoneHref, label: `Bel ${contact.phone}` },
 	{ href: contact.mapsHref, label: 'Route plannen', external: true },
 ];
-
-const path = Astro.url.pathname.replace(/\/$/, '');
 
 interface Props {
 	// Al vanaf de server transparant renderen, zodat er bij het laden geen witte balk flitst.
@@ -33,9 +37,9 @@ const { over = false } = Astro.props;
 		</button>
 
 		<a href="/" class="header__logo">
-			<img src="/dermasense-logo-text.png" alt="DermaSense, met gevoel voor de huid. Naar de homepage" width="2400" height="532" />
+			<Image src={logo} alt="DermaSense, met gevoel voor de huid. Naar de homepage" widths={[150, 190, 300, 380, 570]} sizes="(min-width: 760px) 190px, 150px" loading="eager" />
 			<!-- Witte versie voor het open menu: de bladeren blijven als lijnen zichtbaar. -->
-			<img class="header__logo-white" src="/dermasense-logo-text-white.png" alt="" width="2400" height="532" aria-hidden="true" />
+			<Image class="header__logo-white" src={logoWhite} alt="" widths={[150, 190, 300, 380, 570]} sizes="(min-width: 760px) 190px, 150px" loading="eager" aria-hidden="true" />
 		</a>
 
 		<a href={contact.whatsappHref} class="header__cta" target="_blank" rel="noopener">
@@ -46,14 +50,13 @@ const { over = false } = Astro.props;
 	</div>
 </header>
 
-<nav id="site-menu" class="menu" aria-label="Hoofdmenu" data-lenis-prevent hidden>
+<nav id="site-menu" class="menu" aria-label="Hoofdmenu" hidden>
 	<ul class="menu__main">
 		{
 			links.map((link, i) => (
 				<li style={`--i: ${i}`}>
 					<a
 						href={link.href}
-						aria-current={path === link.href ? 'page' : undefined}
 						translate={link.noTranslate ? 'no' : undefined}
 					>
 						{link.label}
@@ -114,7 +117,26 @@ const { over = false } = Astro.props;
 		const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
 
 		toggle.addEventListener('click', () => setOpen(!isOpen()));
-		menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+		// Links naar een sectie: eerst het menu sluiten en pas scrollen als de pagina weer
+		// op ware grootte staat. Tijdens het sluiten is ze nog verkleind en klopt de
+		// scrollpositie niet.
+		menu.querySelectorAll<HTMLAnchorElement>('a').forEach((a) =>
+			a.addEventListener('click', (e) => {
+				const hash = a.getAttribute('href') ?? '';
+				const target = hash.startsWith('#') ? document.getElementById(hash.slice(1)) : null;
+				if (!target) {
+					setOpen(false);
+					return;
+				}
+
+				e.preventDefault();
+				setOpen(false);
+				window.setTimeout(() => {
+					target.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' });
+					history.pushState(null, '', hash);
+				}, reduced.matches ? 0 : 700);
+			}),
+		);
 		// Klikken op de verkleinde pagina sluit het menu ook.
 		page.addEventListener('click', () => {
 			if (isOpen()) setOpen(false);
@@ -353,6 +375,17 @@ const { over = false } = Astro.props;
 		overflow-y: auto;
 		color: $ds-surface;
 
+		// `display: flex` hierboven zou het hidden-attribuut overschrijven: dan blijven
+		// de onzichtbare links klikbaar terwijl het menu dicht is.
+		&[hidden] {
+			display: none;
+		}
+
+		// Ook tijdens het sluiten (de 0,7 s dat het menu nog uitfadet) niet klikbaar.
+		:global(html:not(.menu-open)) & {
+			pointer-events: none;
+		}
+
 		ul {
 			list-style: none;
 			padding: 0;
@@ -388,7 +421,7 @@ const { over = false } = Astro.props;
 		display: inline-block;
 		padding-block: 0.2rem;
 		font-family: $ds-font-heading;
-		font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem);
+		font-size: clamp(1.875rem, 1.4rem + 1.6vw, 2.75rem);
 		line-height: 1.1;
 		letter-spacing: -0.01em;
 		transition: color 0.3s $ease-out, transform 0.4s $ease-out;
@@ -398,10 +431,6 @@ const { over = false } = Astro.props;
 				color: $ds-peach;
 				transform: translateX(0.4rem);
 			}
-		}
-
-		&[aria-current='page'] {
-			color: $ds-sage;
 		}
 	}
 

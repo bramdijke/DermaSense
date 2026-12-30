@@ -3,26 +3,35 @@ import { defineConfig, fontProviders } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
+	vite: {
+		build: {
+			// De CSS-minifier voegt `animation` en `animation-timeline` samen tot één
+			// shorthand (`animation: ... view()`). Browsers keuren die af, waardoor de
+			// scroll-animaties (o.a. de woorden bij "Ik werk bewust") in de build niet werken.
+			cssMinify: false,
+		},
+	},
 	// Fonts worden bij de build gedownload en vanaf de eigen site geserveerd
 	// (geen render-blokkerende stylesheet van Google, wel preload).
 	fonts: [
 		{
-			provider: fontProviders.fontshare(),
-			// Hoofdfont voor koppen en grote statements (https://www.fontshare.com/fonts/zodiak).
-			name: 'Zodiak',
-			cssVariable: '--font-zodiak',
-			weights: ['400'],
-			// Cursief voor het accentwoord in de hero.
+			provider: fontProviders.google(),
+			// Secundair font: humanistische slab-serif die lijkt op de letters van het logo.
+			// Voor serifkoppen en de cursieve *accentwoorden* (Google Fonts, OFL: gratis, ook commercieel).
+			name: 'Bitter',
+			cssVariable: '--font-serif',
+			weights: ['300 700'],
 			styles: ['normal', 'italic'],
+			subsets: ['latin'],
 			fallbacks: ['Georgia', 'serif'],
 		},
 		{
 			provider: fontProviders.google(),
-			// Subfont voor lopende tekst, knoppen en navigatie.
-			name: 'Inter',
-			cssVariable: '--font-inter',
+			// Sans voor koppen, lopende tekst, knoppen en navigatie (gratis alternatief voor PP Mori, OFL).
+			name: 'Hanken Grotesk',
+			cssVariable: '--font-sans',
 			weights: ['400 700'],
-			styles: ['normal'],
+			styles: ['normal', 'italic'],
 			subsets: ['latin'],
 			fallbacks: ['system-ui', 'sans-serif'],
 		},

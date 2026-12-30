@@ -65,7 +65,7 @@ const tip = { x: 113, y: 27 };
 	@use '../styles/mixins' as *;
 
 	// Ruimte boven, zodat de hero eerst rustig uitloopt in het crème.
-	// De sectie is zelf de scroll-tijdlijn, zodat de (sticky) hand blijft animeren.
+	// De sectie is zelf de scroll-tijdlijn, zodat de hand meetekent terwijl je scrollt.
 	.intro {
 		padding-block: clamp(3.5rem, 2rem + 5vw, 7rem) var(--section);
 		view-timeline-name: --intro;
@@ -81,10 +81,11 @@ const tip = { x: 113, y: 27 };
 		}
 	}
 
-	// Mobiel: hand gecentreerd boven de tekst. Desktop: hand blijft staan terwijl de tekst langsschuift.
+	// Mobiel: hand gecentreerd boven de tekst. Desktop: hand naast de tekst, op dezelfde
+	// hoogte; hij scrollt gewoon met de tekst mee.
 	.intro__side {
 		@include lg {
-			align-self: stretch;
+			align-self: start;
 		}
 	}
 
@@ -99,8 +100,6 @@ const tip = { x: 113, y: 27 };
 		stroke-linejoin: round;
 
 		@include lg {
-			position: sticky;
-			top: 18vh;
 			width: min(100%, 12.5rem);
 			margin-inline: 0;
 		}

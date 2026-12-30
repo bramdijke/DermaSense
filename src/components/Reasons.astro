@@ -1,22 +1,22 @@
 ---
 import Accent from './Accent.astro';
-import { reasons } from '../data/site';
+import Title from './Title.astro';
+import { specialties } from '../data/site';
 ---
 
-<!-- De drie redenen maken de zin uit de lead af ("…van groot belang, omdat:").
-     Daarom geen kaartjes maar doorlopende, grote regels, elk met een bloemblaadje
-     in een van de drie logokleuren. Desktop: kop blijft links staan, redenen
-     scrollen rechts langs. -->
-<section class="reasons" aria-labelledby="reasons-titel">
+<!-- Specialisaties (advies en preventie) als grote regels, elk met een bloemblaadje
+     in een van de logokleuren. Desktop: kop blijft links staan, de regels scrollen
+     rechts langs. -->
+<section class="reasons" id="specialisaties" aria-labelledby="reasons-titel">
 	<div class="container reasons__inner">
 		<div class="reasons__head">
-			<h2 id="reasons-titel"><Accent text={reasons.title} /></h2>
-			<p class="reasons__lead">{reasons.lead}</p>
+			<Title id="reasons-titel" lines={specialties.title} />
+			<p class="tagline" data-reveal>{specialties.tagline}</p>
 		</div>
 
 		<ul class="reasons__list">
 			{
-				reasons.items.map((item, i) => (
+				specialties.items.map((item, i) => (
 					<li class="reason" data-reveal style={`--i: ${i}`}>
 						<svg class="reason__petal" viewBox="-13 -36 24 37" aria-hidden="true" focusable="false">
 							<path d="M0 -1C-10 -7 -12 -22 -3 -34C9 -27 10 -12 0 -1Z" />
@@ -58,11 +58,6 @@ import { reasons } from '../data/site';
 		@include lg {
 			position: sticky;
 			top: 18vh;
-		}
-
-		h2 {
-			@include section-title;
-			font-size: clamp(2.25rem, 1.4rem + 2.6vw, 3.75rem);
 		}
 	}
 
@@ -132,6 +127,12 @@ import { reasons } from '../data/site';
 		--reason-petal: #{$ds-sage};
 		--reason-ink: #{$ds-primary-strong};
 		--reason-turn: -6deg;
+	}
+
+	.reason:nth-child(4) {
+		--reason-petal: #{$ds-peach};
+		--reason-ink: #{$ds-orange-text};
+		--reason-turn: 10deg;
 	}
 
 	@include hover {

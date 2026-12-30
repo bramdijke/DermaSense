@@ -1,0 +1,51 @@
+---
+// Sectiekop in de huisstijl: korte regels in strakke kapitalen (Inter), met één
+// woord *tussen sterretjes* als grote, cursieve serif (Bitter Italic). Elke regel schuift
+// bij het in beeld komen omhoog uit een masker.
+//
+//   <Title id="x" lines={['Behandelingen', '*op maat*']} />
+//
+// Op een donkere achtergrond: tone="light". Gecentreerd: align="center".
+import { parts } from '../utils/accent';
+
+interface Props {
+	lines: string[];
+	as?: 'h1' | 'h2' | 'h3';
+	id?: string;
+	align?: 'start' | 'center';
+	tone?: 'dark' | 'light';
+	size?: 'xl' | 'lg' | 'md';
+	class?: string;
+	/** Woorden die niet vertaald moeten worden (merknamen). */
+	noTranslate?: boolean;
+	speed?: number;
+}
+
+const {
+	lines,
+	as: Tag = 'h2',
+	id,
+	align = 'start',
+	tone = 'dark',
+	size = 'lg',
+	class: className,
+	noTranslate = false,
+	speed,
+} = Astro.props;
+---
+
+<Tag
+	id={id}
+	class:list={['title', `title--${size}`, `title--${align}`, `title--${tone}`, className]}
+	translate={noTranslate ? 'no' : undefined}
+	data-reveal
+	data-speed={speed}
+>
+	{
+		lines.map((line, i) => (
+			<span class="title__line" style={`--l: ${i}`}>
+				<span>{parts(line).map((p) => (p.accent ? <em class="title__serif">{p.text}</em> : p.text))}</span>
+			</span>
+		))
+	}
+</Tag>

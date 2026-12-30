@@ -15,10 +15,10 @@
   // Linkerrand van de content (.container), zodat header en menu daarop uitlijnen.
   --edge: max(var(--gutter), (100% - 1320px) / 2);
   // Breedte van het menu naast de verkleinde pagina.
-  --menu-w: min(82vw, 24rem);
+  --menu-w: min(88vw, 26rem);
 
   @include lg {
-    --menu-w: calc(var(--edge) + clamp(20rem, 24vw, 26rem));
+    --menu-w: calc(var(--edge) + clamp(22rem, 28vw, 30rem));
   }
 }
 
@@ -43,11 +43,6 @@ html {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-}
-
-// Lenis doet het zachte scrollen zelf; de CSS-variant zou ermee in de weg zitten.
-html.lenis {
-  scroll-behavior: auto;
 }
 
 body {
@@ -148,7 +143,7 @@ html.menu-open {
   @include label;
 }
 
-// Accentwoorden (*zo* in de data): zelfde font als de kop, alleen in kleur.
+// Accentwoorden (*zo* in de data): Bitter Italic.
 .accent,
 :is(h1, h2, h3) em {
   @include accent;
@@ -197,16 +192,7 @@ html.menu-open {
   }
 }
 
-.button--light {
-  background: $ds-surface;
-  color: $ds-primary;
-
-  @include hover {
-    &:hover { background: $ds-peach-soft; }
-  }
-}
-
-// Speelse collage-elementen: scheve labeltjes, een ronde sticker en zwevende blaadjes.
+// Speelse collage-elementen: scheve labeltjes.
 .tag {
   display: inline-block;
   padding: 0.35em 0.8em;
@@ -219,46 +205,6 @@ html.menu-open {
   line-height: 1.3;
   rotate: var(--tilt, 0deg);
   box-shadow: 0 4px 12px rgba($ds-ink, 0.08);
-}
-
-// Oranje met donkere tekst: witte tekst haalt op dit oranje het contrast niet.
-.sticker {
-  display: grid;
-  place-items: center;
-  width: var(--size, 6rem);
-  height: var(--size, 6rem);
-  padding: 0.75rem;
-  border-radius: 50%;
-  background: $ds-blossom-orange;
-  color: $ds-ink;
-  font-family: $ds-font-heading;
-  font-size: calc(var(--size, 6rem) * 0.17);
-  line-height: 1.05;
-  text-align: center;
-  rotate: var(--tilt, -10deg);
-  box-shadow: 0 8px 20px rgba($ds-ink, 0.18);
-}
-
-.float-leaf {
-  position: absolute;
-  width: var(--size, 2.25rem);
-  aspect-ratio: 1;
-  background: var(--c, #{$ds-leaf-green});
-  rotate: var(--tilt, 0deg);
-  pointer-events: none;
-  @include leaf;
-}
-
-@include motion {
-  .float-leaf,
-  .sticker--float {
-    animation: bob 5.5s ease-in-out infinite;
-    animation-delay: var(--delay, 0s);
-  }
-}
-
-@keyframes bob {
-  50% { transform: translateY(-10px) rotate(8deg); }
 }
 
 .visually-hidden {
@@ -286,4 +232,139 @@ html.menu-open {
     opacity: 1;
     transform: none;
   }
+}
+
+// Koppen (zie Title.astro): korte regels in een strakke sans, met één woord als
+// grote cursieve serif. De serif (Bitter, breed) is iets groter: het contrast is de stijl.
+.title {
+  margin: 0;
+  font-family: $ds-font-body;
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: $ds-text;
+  overflow-wrap: break-word;
+}
+
+.title--xl { font-size: clamp(2.5rem, 1.1rem + 4.6vw, 5.5rem); }
+.title--lg { font-size: clamp(2.125rem, 1.2rem + 3vw, 4.25rem); }
+.title--md { font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.5rem); }
+
+.title--center { text-align: center; }
+.title--light { color: $ds-background; }
+
+// Elke regel is een masker; ruimte rondom zodat de cursieve serif niet afknipt.
+.title__line {
+  display: block;
+  overflow: hidden;
+  padding: 0.06em 0.12em 0.08em 0;
+  margin: -0.06em -0.12em -0.08em 0;
+
+  > span { display: inline-block; }
+}
+
+.title--center .title__line {
+  padding-left: 0.12em;
+  margin-left: -0.12em;
+}
+
+.title__serif {
+  font-family: $ds-font-accent;
+  font-size: 1.15em;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  text-transform: none;
+  color: $ds-orange-text;
+
+  .title--light & { color: $ds-peach; }
+}
+
+// Het korte, pakkende zinnetje dat een sectie inleidt (in plaats van een label).
+.tagline {
+  max-width: 30rem;
+  font-family: $ds-font-heading;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: $ds-text;
+}
+
+@include motion {
+  // De kop zelf blijft staan; alleen de regels schuiven uit hun masker omhoog.
+  .js .title[data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .js .title[data-reveal] .title__line > span {
+    translate: 0 110%;
+    transition: translate 1.1s $ease-out;
+    transition-delay: calc(var(--l, 0) * 90ms);
+  }
+
+  .js .title[data-reveal].is-in .title__line > span {
+    translate: 0 0;
+  }
+}
+
+// Parallax, puur op scrollpositie (zonder JS), met het gewone scrollen van de browser.
+// Werkt via `translate`, los van de `transform` van [data-reveal]: beide kunnen samen.
+//
+//  [data-speed="2"]  Het element schuift sneller dan de pagina mee omhoog.
+//                    Negatief = trager. Verschillende snelheden naast elkaar
+//                    laten kolommen tijdens het scrollen uit elkaar drijven.
+//  [data-frame]      De foto in dit (overflow: hidden) kader is iets groter en
+//                    zakt langzamer dan het kader: diepte binnen de rand.
+//
+// Zonder scroll-timelines (of met minder beweging) staat alles gewoon stil.
+:root {
+  // Afstand per snelheidsstap, mobiel bewust kleiner.
+  --drift: 0.9rem;
+
+  @include md {
+    --drift: 1.6rem;
+  }
+}
+
+// Het kader knipt altijd af (ook zonder beweging), zodat afgeronde vormen kloppen.
+[data-frame] {
+  overflow: hidden;
+}
+
+@include motion {
+  @supports (animation-timeline: view()) {
+    [data-speed] {
+      animation: drift linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+
+    [data-frame] {
+      img {
+        scale: 1.14;
+        animation: frame-drift linear both;
+        animation-timeline: view();
+        animation-range: cover;
+      }
+    }
+  }
+}
+
+@keyframes drift {
+  from { translate: 0 calc(var(--drift) * var(--speed, 1)); }
+  to { translate: 0 calc(var(--drift) * var(--speed, 1) * -1); }
+}
+
+// Snelheid uit het attribuut (attr() met typen werkt nog niet overal).
+@each $s in -2, -1, 1, 2, 3, 4 {
+  [data-speed="#{$s}"] { --speed: #{$s}; }
+}
+
+// 6% blijft binnen de 14% extra van de schaal: de rand blijft altijd dekkend.
+@keyframes frame-drift {
+  from { translate: 0 -6%; }
+  to { translate: 0 6%; }
 }

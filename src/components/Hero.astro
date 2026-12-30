@@ -2,10 +2,11 @@
 import { Image } from 'astro:assets';
 import heroImage from '../assets/hero-sunny-ng.jpg';
 import { hero } from '../data/site';
+import { words } from '../utils/accent';
 
-// Gestapelde korte regels; de laatste cursief in de accentkleur. Elk woord
-// krijgt een eigen masker voor de binnenkomst-animatie.
-const lines = hero.title.map((text, i, all) => ({ words: text.split(' '), accent: i === all.length - 1 }));
+// Gestapelde korte regels, helemaal in Bitter: de *accentwoorden* alleen in de
+// accentkleur. Elk woord krijgt een eigen masker voor de binnenkomst.
+const lines = hero.title.map((text) => words(text));
 let n = 0;
 
 // Zwevende blaadjes over de foto, in de kleuren van het logo. Drie lagen diepte:
@@ -89,18 +90,18 @@ const leaves: Leaf[] = [
 		<h1 class="hero__title">
 			{
 				lines.map((line, l) => (
-					<span class:list={['hero__line', { 'hero__line--accent': line.accent }]} style={`--l: ${lines.length - l}`}>
-						{line.words.map((word) => (
+					<span class="hero__line" style={`--l: ${lines.length - l}`}>
+						{line.map((word) => (
 							<span class="hero__word">
-								<span style={`--w: ${n++}`}>{word}</span>
+								<span style={`--w: ${n++}`}>
+									{word.map((p) => (p.accent ? <em class="hero__accent">{p.text}</em> : p.text))}
+								</span>
 							</span>
 						))}
 					</span>
 				))
 			}
 		</h1>
-
-		<p class="hero__intro">{hero.intro}</p>
 	</div>
 
 	<a class="hero__scroll" href="#werkwijze">
@@ -339,14 +340,14 @@ const leaves: Leaf[] = [
 		}
 	}
 
+	// Helemaal in Bitter (de serif die op het logo lijkt), één stijl.
 	.hero__title {
 		font-family: $ds-font-heading;
-		font-weight: 400;
+		font-weight: 500;
 		// Ook begrensd door de schermhoogte, zodat de titel op lage schermen in beeld blijft.
-		font-size: min(clamp(3.75rem, 1rem + 7.2vw, 8.5rem), 13svh);
-		// Strak gestapeld, met net genoeg ruimte voor onderstokken (g, j).
-		line-height: 1;
-		letter-spacing: -0.03em;
+		font-size: min(clamp(3rem, 1rem + 6.4vw, 7.75rem), 12svh);
+		line-height: 1.02;
+		letter-spacing: -0.02em;
 		color: $ds-text;
 		overflow-wrap: break-word;
 	}
@@ -357,11 +358,13 @@ const leaves: Leaf[] = [
 		text-wrap: balance;
 	}
 
-	// Laatste regel: cursief, in de warme accentkleur (AA op crème).
-	.hero__line--accent {
+	// Accentwoord: zelfde font en stijl als de rest, alleen in de accentkleur.
+	// Overschrijft de globale cursieve serif voor <em> in koppen (zie .accent in global.scss).
+	.hero__accent {
+		font-family: inherit;
+		font-style: normal;
+		font-weight: inherit;
 		color: $ds-orange-text;
-		font-style: italic;
-		letter-spacing: -0.02em;
 	}
 
 	// Elk woord schuift omhoog vanuit een "masker".
@@ -375,14 +378,6 @@ const leaves: Leaf[] = [
 		> span {
 			display: inline-block;
 		}
-	}
-
-	.hero__intro {
-		max-width: 22rem;
-		color: $ds-text;
-		font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.625rem);
-		line-height: 1.5;
-		text-wrap: balance;
 	}
 
 	// Scroll-hint rechtsonder, alleen op desktop (mobiel is de ruimte voor de tekst).
@@ -434,10 +429,6 @@ const leaves: Leaf[] = [
 
 		.hero__media :global(img) {
 			animation: settle 2.2s $ease-out both;
-		}
-
-		.hero__intro {
-			animation: fade 1.2s 0.8s $ease-out both;
 		}
 
 		.hero__scroll {

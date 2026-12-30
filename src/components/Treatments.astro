@@ -1,81 +1,49 @@
 ---
-import { contact, treatmentGroups, treatmentsIntro } from '../data/site';
-
-// Nummering loopt door over de groepen heen: 01–03 huid, 04–05 pedicure.
-let n = 0;
-const groups = treatmentGroups.map((g) => ({
-	...g,
-	items: g.items.map((t) => ({ ...t, num: String(++n).padStart(2, '0') })),
-}));
+import { Image } from 'astro:assets';
+import Title from './Title.astro';
+import { treatments, treatmentsIntro } from '../data/site';
+import { treatmentImages } from '../data/treatment-images';
 ---
 
-<!-- Behandelingen als rustige, compacte prijslijst in groepen (Huidverzorging,
-     Pedicure): één regel per behandeling, gescheiden door lijnen. Op mobiel
-     stapelt elke regel. -->
+<!-- Vier behandelingen als grote kaarten met foto.
+     De twee kolommen schuiven tijdens het scrollen iets uit elkaar. -->
 <section class="treatments" id="behandelingen" aria-labelledby="behandelingen-titel">
 	<div class="container">
 		<header class="treatments__head">
-			<h2 id="behandelingen-titel">{treatmentsIntro.title}</h2>
-			<div class="treatments__intro">
-				<p class="treatments__sub">{treatmentsIntro.subtitle}</p>
-				<p class="treatments__lead">{treatmentsIntro.lead}</p>
-			</div>
+			<Title id="behandelingen-titel" lines={treatmentsIntro.title} size="xl" align="center" />
+			<p class="tagline" data-reveal>{treatmentsIntro.tagline}</p>
 		</header>
 
-		{
-			groups.map((group) => (
-				<div class="treatments__group">
-					<p class="label treatments__label" id={`groep-${group.label.toLowerCase()}`}>
-						{group.label}
-					</p>
-					<ol class="treatments__list" aria-labelledby={`groep-${group.label.toLowerCase()}`}>
-					{
-						group.items.map((t, i) => (
-							<li class="item" data-reveal style={`--i: ${i}`}>
-								<span class="item__num" aria-hidden="true">
-									{t.num}
-								</span>
-
-								<div class="item__title">
-									<h3 class="item__name">{t.name}</h3>
-									{t.subtitle && <p class="item__subtitle">{t.subtitle}</p>}
+		<ul class="treatments__grid">
+			{
+				treatments.map((t, i) => {
+					const img = treatmentImages[t.slug];
+					return (
+						<li class="tcard" data-speed={i % 2 === 0 ? '1' : '3'}>
+							<div class="tcard__inner">
+								<div class="tcard__media" data-frame>
+									<Image
+										src={img.src}
+										alt={img.alt}
+										widths={[480, 720, 960]}
+										sizes="(min-width: 760px) 45vw, 100vw"
+										loading="lazy"
+										style={`object-position: ${img.focus}`}
+									/>
 								</div>
-
-								<div class="item__body">
-									<p class="item__desc">{t.description}</p>
-									{t.note && <p class="item__note">{t.note}</p>}
+								<div class="tcard__body">
+									<h3 class="tcard__name">{t.name}</h3>
+									<p class="tcard__short">{t.short}</p>
 								</div>
-
-								{(t.duration || t.price) && (
-									<dl class="item__meta">
-										{t.duration && (
-											<div>
-												<dt class="visually-hidden">Duur</dt>
-												<dd class="item__duration">{t.duration}</dd>
-											</div>
-										)}
-										{t.price && (
-											<div>
-												<dt class="visually-hidden">Prijs</dt>
-												<dd class="item__price">{t.price}</dd>
-											</div>
-										)}
-									</dl>
-								)}
-							</li>
-						))
-					}
-					</ol>
-				</div>
-			))
-		}
+							</div>
+						</li>
+					);
+				})
+			}
+		</ul>
 
 		<div class="treatments__cta" data-reveal>
-			<p>{contact.hours}</p>
-			<a href={contact.whatsappHref} class="button" target="_blank" rel="noopener">
-				{treatmentsIntro.cta}
-				<span class="visually-hidden"> via WhatsApp (opent in een nieuw venster)</span>
-			</a>
+			<a href="#contact" class="button">{treatmentsIntro.cta}</a>
 		</div>
 	</div>
 </section>
@@ -91,214 +59,75 @@ const groups = treatmentGroups.map((g) => ({
 		border-radius: clamp(2rem, 6vw, 5rem) clamp(2rem, 6vw, 5rem) 0 0;
 	}
 
-	// Kop: titel links, ondertitel en lead rechts.
 	.treatments__head {
 		display: grid;
-		gap: 1.25rem;
-		margin-bottom: clamp(2.5rem, 2rem + 3vw, 4.5rem);
-
-		@include lg {
-			grid-template-columns: minmax(0, 1fr) 30rem;
-			gap: clamp(3rem, 8vw, 7rem);
-			align-items: end;
-		}
-
-		h2 {
-			@include section-title;
-		}
+		justify-items: center;
+		gap: 1.5rem;
+		margin-bottom: clamp(3rem, 2rem + 5vw, 6rem);
+		text-align: center;
 	}
 
-	.treatments__intro {
+	// Twee kolommen; de rechter staat iets lager, zodat het raster speelser oogt.
+	.treatments__grid {
 		display: grid;
-		gap: 0.75rem;
-		max-width: 30rem;
-	}
-
-	.treatments__sub {
-		text-wrap: balance;
-		@include accent;
-		font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
-		line-height: 1.3;
-		color: $ds-orange-text;
-	}
-
-	.treatments__lead {
-		color: $ds-text-muted;
-	}
-
-	// Groepen: label, daaronder de lijst. Lucht tussen de groepen.
-	.treatments__group {
-		display: grid;
-		gap: 0.75rem;
-		padding-top: 1.5rem;
-
-		@include lg {
-			gap: 1.25rem;
-		}
-
-		& + & {
-			margin-top: clamp(0.5rem, 3vw, 3rem);
-		}
-	}
-
-	// De lijst: lichte lijn boven, duidelijkere lijnen tussen en onder de regels.
-	.treatments__list {
+		gap: clamp(2.5rem, 5vw, 4rem) clamp(1.25rem, 3vw, 2.5rem);
 		list-style: none;
 		padding: 0;
 		margin: 0;
-		border-top: 1px solid rgba($ds-text, 0.12);
+
+		@include md {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+
+			> :nth-child(even) {
+				margin-top: clamp(3rem, 8vw, 7rem);
+			}
+		}
 	}
 
-	// Mobiel: nummer + titel op één rij, daaronder tekst en duur/prijs.
-	// Desktop: vier kolommen, alles op één regel.
-	.item {
-		position: relative;
+	.tcard__inner {
 		display: grid;
-		grid-template-columns: 2.25rem 1fr;
-		gap: 0.75rem 1rem;
-		padding: clamp(1.5rem, 1.25rem + 0.8vw, 2rem) 0;
-		border-bottom: 1px solid rgba($ds-text, 0.55);
-
-		// Groene lijn die bij hover van links over de onderrand groeit.
-		&::after {
-			content: '';
-			position: absolute;
-			left: 0;
-			right: 0;
-			bottom: -1px;
-			height: 1px;
-			background: $ds-primary;
-			transform: scaleX(0);
-			transform-origin: left;
-			transition: transform 0.7s $ease-out;
-		}
-
-		@include lg {
-			grid-template-columns: 3rem minmax(0, 26.25rem) minmax(0, 1fr) 10rem;
-			gap: 2.5rem;
-			align-items: start;
-		}
-
-		@include hover {
-			&:hover::after {
-				transform: scaleX(1);
-			}
-
-			&:hover .item__name {
-				transform: translateX(0.35rem);
-			}
-		}
-	}
-
-	.item__num {
-		padding-top: 0.4em;
-		font-size: 0.8125rem;
-		font-variant-numeric: tabular-nums;
-		letter-spacing: 0.08em;
-		color: $ds-text-muted;
-	}
-
-	.item__name {
-		font-family: $ds-font-heading;
-		font-weight: 400;
-		font-size: clamp(1.5rem, 1.3rem + 0.7vw, 2rem);
-		line-height: 1.1;
-		letter-spacing: -0.02em;
-		color: $ds-text;
-		transition: transform 0.6s $ease-out;
-	}
-
-	.item__subtitle {
-		margin-top: 0.3rem;
-		font-size: 0.9375rem;
-		line-height: 1.4;
-		color: $ds-primary-strong;
-		text-wrap: balance;
-	}
-
-	// Mobiel springt de tekst in, gelijk met de titel.
-	.item__body,
-	.item__meta {
-		grid-column: 2;
-
-		@include lg {
-			grid-column: auto;
-		}
-	}
-
-	.item__desc {
-		color: $ds-text-muted;
-		text-wrap: pretty;
-		max-width: 34rem;
-	}
-
-	.item__note {
-		display: inline-block;
-		margin-top: 0.75rem;
-		padding: 0.2rem 0.7rem;
-		border: 1px solid $ds-primary;
-		border-radius: $ds-radius-pill;
-		color: $ds-primary-strong;
-		font-size: 0.8125rem;
-		line-height: 1.5;
-	}
-
-	// Duur en prijs: mobiel naast elkaar onder de tekst, desktop rechts uitgelijnd.
-	.item__meta {
-		display: flex;
-		align-items: baseline;
 		gap: 1.25rem;
+	}
+
+	.tcard__media {
+		aspect-ratio: 4 / 3;
+		border-radius: 0 28% 0 28%;
+
+		:global(img) {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+	}
+
+	.tcard:nth-child(even) .tcard__media {
+		border-radius: 28% 0 28% 0;
+	}
+
+	.tcard__body {
+		display: grid;
+		justify-items: start;
+		gap: 0.5rem;
+	}
+
+	.tcard__name {
 		margin: 0;
-
-		@include lg {
-			flex-direction: column;
-			align-items: flex-end;
-			gap: 0.25rem;
-			margin: 0;
-			text-align: right;
-		}
-
-		dd {
-			margin: 0;
-			white-space: nowrap;
-		}
-	}
-
-	.item__duration {
-		font-size: 0.8125rem;
-		line-height: 1.5;
-		color: $ds-text-muted;
-	}
-
-	.item__price {
-		font-family: $ds-font-heading;
-		font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+		font-family: $ds-font-body;
+		font-weight: 600;
+		font-size: clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
 		line-height: 1.1;
+		letter-spacing: -0.015em;
 		color: $ds-text;
-		font-variant-numeric: tabular-nums;
+	}
+
+	.tcard__short {
+		font-size: 1.125rem;
+		color: $ds-text-muted;
 	}
 
 	.treatments__cta {
 		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1.25rem 2rem;
-		margin-top: clamp(1.5rem, 1rem + 2vw, 3rem);
-
-		p {
-			color: $ds-text-muted;
-
-			@media (max-width: 759px) {
-				font-size: 0.9375rem;
-			}
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.item::after,
-		.item__name {
-			transition: none;
-		}
+		justify-content: center;
+		margin-top: clamp(4rem, 3rem + 5vw, 7rem);
 	}
 </style>

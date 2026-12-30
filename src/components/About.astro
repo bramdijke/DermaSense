@@ -1,32 +1,47 @@
 ---
 import { Image } from 'astro:assets';
-import Accent from './Accent.astro';
+import Title from './Title.astro';
 import portrait from '../assets/marleen.jpg';
 import { about } from '../data/site';
+
+// De kop zegt al "Aangenaam": de tekst begint daarom bij de tweede zin.
+const intro = about.intro.split('. ').slice(1).join('. ');
 ---
 
-<!-- Split-screen: links een rustig vlak met tekst, rechts de foto tot aan de rand. -->
+<!-- Links een groot portret; rechts de kop, het citaat,
+     een korte inleiding en drie feiten. Zelfde opbouw als Dr. Baumann, gespiegeld. -->
 <section class="about" id="over-mij" aria-labelledby="over-mij-titel">
-	<div class="about__panel">
+	<div class="container about__inner">
+		<figure class="about__figure">
+			<div class="about__frame">
+				<!-- PLACEHOLDER: foto van Evgeny Bauder via Unsplash (https://unsplash.com/photos/POtlM7Oa0mE) -->
+				<Image
+					src={portrait}
+					alt="Portret van Marleen Hempel"
+					widths={[480, 720, 960, 1280]}
+					sizes="(min-width: 1040px) 40vw, 100vw"
+					loading="lazy"
+				/>
+			</div>
+		</figure>
+
 		<div class="about__text">
-			<p class="label">Over mij</p>
-			<h2 id="over-mij-titel">“<Accent text={about.quoteAccent} />”</h2>
-			<p class="about__body" data-reveal>{about.intro}</p>
-			<p class="about__body" data-reveal style="--i: 1">{about.pullQuote}</p>
-			<a href="/over-mij" class="about__link" data-reveal style="--i: 2">Lees mijn verhaal</a>
+			<Title id="over-mij-titel" lines={about.title} />
+			<p class="tagline" data-reveal>“{about.quote}”</p>
+			<p class="about__body" data-reveal style="--i: 1">{intro} {about.pullQuote}</p>
+
+			<dl class="about__facts">
+				{
+					about.facts.map((f, i) => (
+						<div data-reveal style={`--i: ${i}`}>
+							<dt>{f.value}</dt>
+							<dd>{f.label}</dd>
+						</div>
+					))
+				}
+			</dl>
 		</div>
 	</div>
-
-	<figure class="about__figure">
-		<!-- PLACEHOLDER: foto van Evgeny Bauder via Unsplash (https://unsplash.com/photos/POtlM7Oa0mE) -->
-		<Image
-			src={portrait}
-			alt="Portret van Marleen Hempel"
-			widths={[480, 720, 960, 1280]}
-			sizes="(min-width: 1040px) 50vw, 100vw"
-		/>
-		<figcaption>Marleen Hempel, schoonheidsspecialist en huidcoach</figcaption>
-	</figure>
 </section>
 
 <style lang="scss">
@@ -34,76 +49,31 @@ import { about } from '../data/site';
 	@use '../styles/mixins' as *;
 
 	.about {
+		padding-block: var(--section) calc(var(--section) + 2rem);
+		background: $ds-background;
+	}
+
+	.about__inner {
 		display: grid;
-		background: $ds-mist;
+		gap: clamp(2.5rem, 6vw, 4rem);
 
 		@include lg {
-			grid-template-columns: 1fr 1fr;
-			min-height: min(100svh, 56rem);
+			grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+			gap: clamp(3rem, 7vw, 8rem);
+			align-items: center;
 		}
 	}
 
-	.about__panel {
-		display: grid;
-		place-items: center;
-		padding: var(--section) var(--gutter);
-	}
-
-	.about__text {
-		display: grid;
-		justify-items: center;
-		gap: 1.5rem;
-		max-width: 30rem;
-		text-align: center;
-
-		h2 {
-			@include section-title;
-			font-size: clamp(2rem, 1.3rem + 2.6vw, 3.5rem);
-		}
-
-		// Label op het neutrale vlak: donkerder oranje voor voldoende contrast.
-		:global(.label) {
-			color: $ds-orange-text-strong;
-		}
-	}
-
-	.about__body {
-		color: $ds-text-muted;
-	}
-
-	.about__link {
-		margin-top: 0.5rem;
-		padding-block: 0.3rem;
-		color: $ds-text;
-		font-weight: 600;
-		text-decoration: none;
-		background: linear-gradient($ds-blossom-orange, $ds-blossom-orange) 0 100% / 100% 2px no-repeat;
-		transition: background-size 0.5s $ease-out;
-
-		&::after {
-			content: ' →' / '';
-		}
-
-		@include hover {
-			&:hover {
-				background-size: 30% 2px;
-			}
-		}
-	}
-
-	// Mobiel eerst de foto, desktop rechts tot aan de rand.
 	.about__figure {
-		position: relative;
-		order: -1;
+		margin: 0;
+	}
+
+	// Portret in bladvorm, gespiegeld ten opzichte van Dr. Baumann.
+	.about__frame {
 		overflow: hidden;
 		aspect-ratio: 4 / 5;
-		max-height: 80svh;
-
-		@include lg {
-			order: 0;
-			aspect-ratio: auto;
-			max-height: none;
-		}
+		max-height: 85svh;
+		border-radius: 0 28% 0 28%;
 
 		:global(img) {
 			width: 100%;
@@ -111,32 +81,52 @@ import { about } from '../data/site';
 			object-fit: cover;
 			object-position: 50% 30%;
 		}
-
-		figcaption {
-			position: absolute;
-			left: 1rem;
-			bottom: 1rem;
-			padding: 0.4rem 0.85rem;
-			border-radius: $ds-radius-pill;
-			background: rgba($ds-ink, 0.72);
-			color: $ds-surface;
-			font-size: 0.8125rem;
-		}
 	}
 
-	// Het portret beweegt iets trager dan de pagina.
-	@include motion {
-		@supports (animation-timeline: view()) {
-			.about__figure :global(img) {
-				scale: 1.1;
-				animation: parallax linear both;
-				animation-timeline: view();
+	.about__text {
+		display: grid;
+		justify-items: start;
+		gap: 1.25rem;
+	}
+
+	.about__body {
+		max-width: 34rem;
+		color: $ds-text-muted;
+	}
+
+	// Drie feiten naast elkaar, met een lijn erboven.
+	.about__facts {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1.25rem;
+		width: 100%;
+		max-width: 40rem;
+		margin: 0.75rem 0 0.5rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid rgba($ds-text, 0.14);
+
+		// Mobiel: twee kolommen; het lange derde feit krijgt een eigen rij.
+		@media (max-width: 759px) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+
+			> :nth-child(3) {
+				grid-column: 1 / -1;
 			}
 		}
-	}
 
-	@keyframes parallax {
-		from { translate: 0 -4%; }
-		to { translate: 0 4%; }
+		dt {
+			font-family: $ds-font-heading;
+			font-size: clamp(1.375rem, 1.1rem + 1vw, 2rem);
+			line-height: 1.1;
+			color: $ds-primary-strong;
+			hyphens: manual;
+		}
+
+		dd {
+			margin: 0.35rem 0 0;
+			font-size: 0.9375rem;
+			line-height: 1.4;
+			color: $ds-text-muted;
+		}
 	}
 </style>
