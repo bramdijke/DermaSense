@@ -29,6 +29,9 @@ const { over = false } = Astro.props;
 ---
 
 <!-- Menu – Logo – Afspraak. Het menu schuift de hele pagina als kaart opzij. -->
+<!-- Vaste strook achter de statusbalk van de iPhone (eiland/notch), zodat daar geen
+     content doorheen schemert, ook niet als de header weggeschoven is. -->
+<div class="safe-top" aria-hidden="true"></div>
 <header class:list={['header', { 'is-over': over }]}>
 	<div class="header__inner">
 		<button class="header__toggle" type="button" aria-expanded="false" aria-controls="site-menu">
@@ -198,6 +201,7 @@ const { over = false } = Astro.props;
 		position: fixed;
 		inset: 0 0 auto;
 		z-index: 50;
+		padding-top: var(--safe-top);
 		color: $ds-text;
 		background: $ds-background;
 		transition:
@@ -223,13 +227,29 @@ const { over = false } = Astro.props;
 		}
 	}
 
+	.safe-top {
+		position: fixed;
+		inset: 0 0 auto;
+		z-index: 51;
+		height: var(--safe-top);
+		background: $ds-background;
+		pointer-events: none;
+		transition: background-color 0.6s $ease-in-out;
+
+		// Boven de hero-foto en in het open menu loopt de achtergrond gewoon door.
+		:global(html:has(.header.is-over:not(.is-hidden))) &,
+		:global(html.menu-open) & {
+			background: transparent;
+		}
+	}
+
 	// Drie gelijke kolommen, zodat het logo precies in het midden staat.
 	.header__inner {
 		display: grid;
 		grid-template-columns: 1fr auto 1fr;
 		align-items: center;
 		gap: 1rem;
-		height: var(--header-h);
+		height: var(--header-bar);
 		// Zelfde breedte als de content (.container).
 		width: min(100% - 2 * var(--gutter), 1320px);
 		margin-inline: auto;

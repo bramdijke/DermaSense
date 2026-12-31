@@ -11,7 +11,11 @@
 
   --gutter: clamp(1.25rem, 0.6rem + 3vw, 3rem);
   --section: clamp(5rem, 3rem + 8vw, 10rem);
-  --header-h: 4.75rem;
+  // Op een iPhone met notch/eiland komt de header onder de statusbalk door
+  // (viewport-fit=cover); de hoogte van de balk zelf blijft 4.75rem.
+  --safe-top: env(safe-area-inset-top, 0px);
+  --header-bar: 4.75rem;
+  --header-h: calc(var(--header-bar) + var(--safe-top));
   // Linkerrand van de content (.container), zodat header en menu daarop uitlijnen.
   --edge: max(var(--gutter), (100% - 1320px) / 2);
   // Breedte van het menu naast de verkleinde pagina.
