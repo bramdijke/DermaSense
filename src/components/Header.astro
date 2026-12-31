@@ -210,6 +210,19 @@ const { over = false } = Astro.props;
 			color 0.6s $ease-in-out,
 			box-shadow 0.4s $ease-out;
 
+		// Achtergrond naar boven doortrekken, achter de statusbalk van de iPhone. Safari
+		// laat de pagina daar doorlopen, ook als env(safe-area-inset-top) 0 is; zonder
+		// dit zie je daar de content. Ligt buiten beeld, dus geen effect op de lay-out
+		// of op desktop/Android. Volgt de kleur (en de overgang) van de header.
+		&::before {
+			content: '';
+			position: absolute;
+			inset: auto 0 100%;
+			height: 6rem;
+			background: inherit;
+			pointer-events: none;
+		}
+
 		&.is-scrolled {
 			box-shadow: 0 1px 0 rgba($ds-text, 0.07);
 		}
@@ -227,11 +240,15 @@ const { over = false } = Astro.props;
 		}
 	}
 
+	// Ook als de header weggeschoven is: een vaste strook die vanaf buiten beeld tot
+	// onder de statusbalk loopt (6rem extra omhoog, voor als env() 0 is).
 	.safe-top {
 		position: fixed;
-		inset: 0 0 auto;
+		top: -6rem;
+		left: 0;
+		right: 0;
 		z-index: 51;
-		height: var(--safe-top);
+		height: calc(6rem + var(--safe-top));
 		background: $ds-background;
 		pointer-events: none;
 		transition: background-color 0.6s $ease-in-out;

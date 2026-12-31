@@ -3,7 +3,6 @@ import { Image } from 'astro:assets';
 import { brand } from '../data/site';
 import { plain } from '../utils/accent';
 import Title from './Title.astro';
-import logo from '../assets/dr-baumann-logo.svg';
 // PLACEHOLDER: eigen foto van de Dr. Baumann-producten. Nu: Ela De Pure via Unsplash
 // (https://unsplash.com/photos/tWxfxTvvH8g). Let op: op de flesjes staan merknamen van
 // andere merken; vervangen zodra er een eigen foto is.
@@ -35,7 +34,7 @@ const leaves = [
 ];
 ---
 
-<!-- Grote productfoto over de volle breedte, met een lichte kaart ervoor: logo, kop,
+<!-- Grote productfoto over de volle breedte, met een lichte kaart ervoor: kop en
      de boodschap (ook voor de gevoelige huid). Mobiel staat de kaart onder de foto en
      schuift er een stukje overheen. Daaronder, over de volle breedte, de zes kenmerken
      als cirkels met icoon. -->
@@ -74,8 +73,6 @@ const leaves = [
 						))
 					}
 				</div>
-
-				<img class="brand__logo" src={logo.src} width={logo.width} height={logo.height} alt="Dr. Baumann" loading="lazy" />
 
 				<Title id="dr-baumann-titel" lines={brand.title} />
 
@@ -178,12 +175,6 @@ const leaves = [
 		border-radius: clamp(1.5rem, 3vw, 2.5rem);
 		background: $ds-background;
 		box-shadow: 0 1.5rem 4rem rgba($ds-ink, 0.14);
-	}
-
-	.brand__logo {
-		width: clamp(8rem, 6rem + 6vw, 11rem);
-		height: auto;
-		margin-bottom: 0.25rem;
 	}
 
 	// De kernboodschap: mild, ook voor de gevoelige huid.
